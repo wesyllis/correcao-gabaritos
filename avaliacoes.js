@@ -64,12 +64,12 @@ async function avalPrev(tipo){AV.tipo=tipo||AV.tipo;const e=AV.e,d=e.d,ids=d.q.f
   const obj=ids.filter(x=>AV.Q[x].tipo!='discursiva').length,bloq=d.cfg.folha&&(obj!=10||ids.length!=obj);
   const gA=pvVersao(avObj(),'A',AV.Q).map(v=>v.correta).join(' '),gB=pvVersao(avObj(),'B',AV.Q).map(v=>v.correta).join(' ');
   h(`${cabec('Pré-visualização','','avalEdDes()')}
-  <div class=fg><button class="tg ${AV.tipo=='A'?'on':''}" type=button onclick="avalPrev('A')">Tipo A</button><button class="tg ${AV.tipo=='B'?'on':''}" type=button onclick="avalPrev('B')">Tipo B</button><button class=tg type=button onclick="avSorteia()">Sortear tipo B de novo</button></div>
+  <div class=fg><button class="tg on" type=button onclick=avalEdDes()>‹ Voltar à montagem</button><button class="tg ${AV.tipo=='A'?'on':''}" type=button onclick="avalPrev('A')">Tipo A</button><button class="tg ${AV.tipo=='B'?'on':''}" type=button onclick="avalPrev('B')">Tipo B</button><button class=tg type=button onclick="avSorteia()">Sortear tipo B de novo</button></div>
   <small class=f11>${r.pags} página${r.pags>1?'s':''} · texto a ${Math.round(r.esc*100)}% · tipo ${AV.tipo}</small>
   ${r.estouro?'<div class=w>Uma questão é maior que a coluna. Reduza a figura ou divida a questão.</div>':''}${(pvVersao(avObj(),'B',AV.Q).iguais||0)?'<div class=w>Algumas questões com alternativas fixas fazem o tipo B repetir a letra do tipo A em uma posição. Desmarque "fixa" ou troque a ordem.</div>':''}${bloq?`<div class=w>A folha de respostas lê 10 questões objetivas (você tem ${obj}${ids.length!=obj?' e há discursivas':''}). Ajuste a lista ou desligue a folha de respostas.</div>`:''}
   <div id=pvw class=pvw></div><small class=f11><b>Gabarito A:</b> ${gA}<br><b>Gabarito B:</b> ${gB}</small>
   <div class="ebt qbt" style="flex-wrap:wrap"><button type=button ${bloq?'disabled':''} onclick=avImprime()>Imprimir ou PDF</button><button class=g type=button ${bloq?'disabled':''} onclick=avRegistra()>Registrar gabarito</button></div>
-  <small class=f11>Ao imprimir, escolha "Salvar como PDF", papel A4 e escala 100%. Sem margens extras.</small>`,'gab');
+  <small class=f11>Ao imprimir, escolha "Salvar como PDF", papel A4 e escala 100%. Sem margens extras.</small><button class=g type=button onclick=avalEdDes()>Voltar à montagem</button>`,'gab');
   $('#app').classList.add('wide');const w=$('#pvw'),k=Math.min(1,(w.clientWidth||340)/793.7);
   r.pages.forEach(p=>{const box=document.createElement('div');box.style.cssText=`width:${793.7*k}px;height:${1122.5*k}px;margin:0 auto 10px;overflow:hidden;border:1px solid var(--bd)`;const c=p.cloneNode(true);c.style.transform=`scale(${k})`;c.style.transformOrigin='top left';box.appendChild(c);w.appendChild(box)})}
 function avSorteia(){AV.e.d.cfg.seedB=Math.floor(Math.random()*1e6)+1;avalPrev('B')}

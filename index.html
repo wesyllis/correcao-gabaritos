@@ -175,7 +175,7 @@ button.lt{width:32px;height:32px;flex:none;margin:0;padding:0;border-radius:8px;
 .pvcols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18pt;min-height:0}.pvcol{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .pvq{font-size:calc(9.5pt*var(--s,1));line-height:1.4;padding-bottom:calc(8pt*var(--s,1));margin-bottom:calc(8pt*var(--s,1));border-bottom:1px solid #bbb;flex:none}.pvq.ult{border-bottom:0;padding-bottom:0}
 .pvf{margin:calc(6pt*var(--s,1)) 0}.pvf svg{display:block}
-.pva{margin-top:calc(3pt*var(--s,1))}.pva.a1{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}.pva.a2{display:grid;grid-template-columns:1fr 1fr;gap:calc(2pt*var(--s,1)) 8pt}.pva.a3>span{display:block;margin-top:calc(2pt*var(--s,1))}
+.pva{margin-top:calc(3pt*var(--s,1))}.pva.a1{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}.pva.a2{display:grid;grid-template-columns:1fr 1fr;gap:calc(2pt*var(--s,1)) 8pt}.pva.a3>span{display:block;margin-top:calc(2pt*var(--s,1))}.pva.a1>span,.pva.a2>span{white-space:nowrap}.pva.mw{display:block;white-space:nowrap}.pva.mw>span{display:inline-block}
 .pvo{font-size:calc(9.5pt*var(--s,1));margin-bottom:calc(6pt*var(--s,1));flex:none}.pvot{font-size:calc(10pt*var(--s,1));font-weight:700;margin-bottom:3pt}.pvo ul{margin:0;padding-left:14pt;line-height:1.45}
 .pvbl{margin-bottom:10pt;flex:none}
 .pvesp{border:1px dotted #999;border-radius:4pt;position:relative;flex:none;margin-top:12pt}.pvesp span{position:absolute;left:7pt;top:4pt;font-size:8.5pt;color:#999;letter-spacing:.06em}
@@ -616,7 +616,9 @@ function carregaKatex(){return KT||(KT=new Promise((ok,no)=>{
 let matAviso=0;
 async function mat(el){try{await carregaKatex();window.renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
   catch(e){if(!matAviso){matAviso=1;msg('Não consegui carregar as fórmulas. Verifique a internet.')}}}
-const tx=t=>esc(t).replace(/\n/g,'<br>');
+/* vírgula decimal dentro de fórmulas ($...$): 1,5 vira 1{,}5 para o KaTeX não abrir espaço depois da vírgula */
+const texVirg=t=>String(t==null?'':t).replace(/(\${1,2})([^$]+?)\1/g,(m,d,c)=>d+c.replace(/(\d),(?=\d)/g,'$1{,}')+d);
+const tx=t=>esc(texVirg(t)).replace(/\n/g,'<br>');
 let Q={L:[],H:[],f:{b:'',s:'',st:'ativa'},e:null};
 function provasTela(){h(`<h1>Avaliações</h1>${AJ('avalLista()','Montar avaliação')}${AJ('irCorrigir()','Corrigir por foto')}${AJ('irRes()','Resultados')}${AJ('qBanco()','Banco de questões')}${AJ('gabNovo()','Gabaritos')}${AJ('habTela()','Habilidades (BNCC e Saeb)')}`,'gab')}
 async function qBanco(){try{const[a,b]=await Promise.all([api('questoes'),api('habilidades')]);Q.L=a.questoes;Q.H=b.habilidades}catch{return}qTela()}

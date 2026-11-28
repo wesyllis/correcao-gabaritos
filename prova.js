@@ -30,12 +30,16 @@ function pvVersao(av,tipo,Q){const base=av.q.map(id=>Q[id]).filter(Boolean),L='A
   melhor.iguais=mv;return melhor}
 
 /* ---------- elementos ---------- */
-const pvTx=t=>esc(t==null?'':t).replace(/\n/g,'<br>');
-const pvAltCls=alts=>{const m=Math.max(0,...alts.map(a=>String(a).replace(/\$[^$]*\$/g,'xx').length));return m<=8?'a1':m<=26?'a2':'a3'};
+const pvTx=t=>esc(texVirg(t)).replace(/\n/g,'<br>');
+/* Formato das alternativas pela largura real (depois do KaTeX): numa linha, 2×2 ou em lista */
+const pvPxCol=PV.col*96/72;
+function pvAltMede(e){const a=e.querySelector('.pva');if(!a||e.dataset.dis)return;a.className='pva mw';e._w=[...a.children].map(x=>x.offsetWidth)}
+function pvAltAplica(e,s){const a=e.querySelector('.pva');if(!a||e.dataset.dis||!e._w)return;const w=e._w.map(x=>x*s),g=16*s,soma=w.reduce((x,y)=>x+y,0)+g*(w.length-1),mx=Math.max(...w);
+  a.className='pva '+(w.length==4&&soma<=pvPxCol?'a1':mx<=(pvPxCol-g)/2?'a2':'a3')}
 function pvQEl(v,n){const q=v.q,d=document.createElement('div'),fg=figHtml(q.figura,420);let fw=0;
   if(fg){const m=fg.match(/ width="(\d+)"/);fw=m?+m[1]*0.72:200}
   const dis=q.tipo=='discursiva',L=dis?(q.itens||[]):v.alts;
-  d.className='pvq';d.innerHTML=`<div class=pve><b>Q.${n}.</b> ${pvTx(q.enunciado)}</div>${fg?`<div class=pvf style="width:calc(${fw.toFixed(1)}pt*var(--s,1));max-width:100%">${fg}</div>`:''}<div class="pva ${dis?'a3':pvAltCls(L)}">${L.map((a,i)=>`<span><b>${'abcdefghijkl'[i]})</b> ${pvTx(a)}</span>`).join('')}</div>`;return d}
+  d.className='pvq';if(dis)d.dataset.dis='1';d.innerHTML=`<div class=pve><b>Q.${n}.</b> ${pvTx(q.enunciado)}</div>${fg?`<div class=pvf style="width:calc(${fw.toFixed(1)}pt*var(--s,1));max-width:100%">${fg}</div>`:''}<div class="pva ${dis?'a3':'a2'}">${L.map((a,i)=>`<span><b>${'abcdefghijkl'[i]})</b> ${pvTx(a)}</span>`).join('')}</div>`;return d}
 const pvEsc=()=>S.esc||{};
 function pvHeader(av,p1){const e=pvEsc(),nm=String(e.nome||'').toUpperCase(),logo=e.logo?`<img src="${e.logo}" alt="" style="width:${p1?66:44}pt;height:${p1?66:44}pt;object-fit:contain;flex:none">`:'';
   const prof=`<span><b>PROFESSOR</b>: ${esc(String(av.professor||e.professor||'').toUpperCase())}</span><span><b>DISCIPLINA</b>: ${esc(String(av.disciplina||e.disciplina||'').toUpperCase())}</span>`,d=document.createElement('div');
@@ -61,8 +65,9 @@ async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});
   const mh=document.createElement('div');mh.className='pvbox';mh.style.cssText=`position:absolute;left:-9999px;top:0;width:${PV.larg}pt;visibility:hidden`;document.body.appendChild(mh);
   const e1=pvHeader(av,true),e2=pvHeader(av,false);mh.appendChild(e1);mh.appendChild(e2);
   await mat(med);try{await document.fonts.ready}catch(x){}
+  med.style.setProperty('--s',1);els.forEach(pvAltMede);
   const mg=e=>parseFloat(getComputedStyle(e).marginBottom)||0,h1=pvPt(e1.offsetHeight+mg(e1)),h2=pvPt(e2.offsetHeight+mg(e2));
-  const mede=s=>{med.style.setProperty('--s',s);return{H:els.map(e=>pvPt(e.offsetHeight+mg(e))+pvGap),fixo:pvPt(ori.offsetHeight+mg(ori))+(folha?PV.blocoH+10:0)}};
+  const mede=s=>{med.style.setProperty('--s',s);els.forEach(e=>pvAltAplica(e,s));return{H:els.map(e=>pvPt(e.offsetHeight+mg(e))+pvGap),fixo:pvPt(ori.offsetHeight+mg(ori))+(folha?PV.blocoH+10:0)}};
   let esc=1,res=null;const tent=[];
   if(fixo){const m=mede(1);res=pvPack(m.H,{h1,h2,fixo:m.fixo})}
   else{for(let k=Math.round(PV.fmax*100);k>=Math.round(PV.fmin*100);k--){const s=k/100,m=mede(s),r=pvPack(m.H,{h1,h2,fixo:m.fixo});tent.push({s,r})}
