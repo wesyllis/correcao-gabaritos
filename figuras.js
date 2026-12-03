@@ -5,29 +5,97 @@ const FG_MOD={'Triângulo':{p:[[40,140],[250,140],[130,25]]},'Triângulo retâng
   'Paralelogramo':{p:[[30,140],[205,140],[285,30],[110,30]]},'Retângulo':{p:[[40,140],[260,140],[260,40],[40,40]]},
   'Quadrado':{p:[[90,145],[210,145],[210,25],[90,25]]},'Losango':{p:[[40,95],[165,150],[290,95],[165,40]]},
   'Trapézio':{p:[[30,140],[280,140],[215,35],[95,35]]},'Quadrilátero':{p:[[40,135],[250,150],[285,50],[90,25]]}};
-function figNova(m){const md=FG_MOD[m]||FG_MOD['Triângulo'],n=md.p.length;
-  return{t:'poly',m:m in FG_MOD?m:'Triângulo',p:md.p.map(x=>x.slice()),n:'ABCD'.slice(0,n).split(''),nm:true,l:Array(n).fill(''),a:Array.from({length:n},()=>({txt:''})),c:Array(n).fill(0),d:false}}
+const FG_PAR={'Triângulo':{ab:7,bc:5,ca:6},'Triângulo retângulo':{ab:6,ac:4},'Paralelogramo':{ab:8,ad:5,al:60},'Retângulo':{ab:8,ad:5},'Quadrado':{ab:6},'Losango':{ab:6,al:60},'Trapézio':{ab:9,cd:5,h:4}};
+/* vértices em unidades reais (y para cima); devolve null se os dados não formam a figura */
+function figLocal(m,v){const r=g=>g*Math.PI/180,A=[0,0],pos=(...k)=>k.every(x=>isFinite(x)&&x>0);
+  if(m=='Triângulo'){const{ab,bc,ca}=v;if(!pos(ab,bc,ca)||ab>=bc+ca||bc>=ab+ca||ca>=ab+bc)return null;const x=(ab*ab+ca*ca-bc*bc)/(2*ab);return[A,[ab,0],[x,Math.sqrt(Math.max(0,ca*ca-x*x))]]}
+  if(m=='Triângulo retângulo')return pos(v.ab,v.ac)?[A,[v.ab,0],[0,v.ac]]:null;
+  if(m=='Retângulo')return pos(v.ab,v.ad)?[A,[v.ab,0],[v.ab,v.ad],[0,v.ad]]:null;
+  if(m=='Quadrado')return pos(v.ab)?[A,[v.ab,0],[v.ab,v.ab],[0,v.ab]]:null;
+  if(m=='Paralelogramo'||m=='Losango'){const l=m=='Losango'?v.ab:v.ad;if(!pos(v.ab,l,v.al)||v.al>=180)return null;const dx=l*Math.cos(r(v.al)),dy=l*Math.sin(r(v.al));return[A,[v.ab,0],[v.ab+dx,dy],[dx,dy]]}
+  if(m=='Trapézio'){if(!pos(v.ab,v.cd,v.h))return null;const dx=v.dx===undefined||v.dx===null||v.dx===''?(v.ab-v.cd)/2:+v.dx;if(!isFinite(dx))return null;return[A,[v.ab,0],[dx+v.cd,v.h],[dx,v.h]]}
+  return null}
+/* calcula f.p (canvas 330×170) a partir dos dados, com giro; guarda f.g.u = pixels por unidade */
+function figGeoP(f){const g=f.g;if(!g)return false;const L=figLocal(f.m,g.v);if(!L)return false;
+  const t=(g.th||0)*Math.PI/180,cs=Math.cos(t),sn=Math.sin(t),mm=a=>[Math.min(...a),Math.max(...a)];
+  const[x0,x1]=mm(L.map(p=>p[0])),[y0,y1]=mm(L.map(p=>p[1])),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const R=L.map(p=>{const x=p[0]-cx,y=p[1]-cy;return[x*cs-y*sn,-(x*sn+y*cs)]});
+  const[a0,a1]=mm(R.map(p=>p[0])),[b0,b1]=mm(R.map(p=>p[1])),s=Math.min(280/((a1-a0)||1),130/((b1-b0)||1));
+  f.p=R.map(p=>[+(165+(p[0]-(a0+a1)/2)*s).toFixed(2),+(85+(p[1]-(b0+b1)/2)*s).toFixed(2)]);g.u=s;return true}
+function figNova(m){const md=FG_MOD[m]||FG_MOD['Triângulo'],n=md.p.length;m=m in FG_MOD?m:'Triângulo';
+  const f={t:'poly',m,p:md.p.map(x=>x.slice()),n:'ABCD'.slice(0,n).split(''),nm:true,l:Array(n).fill(''),a:Array.from({length:n},()=>({txt:''})),c:Array(n).fill(0),d:false};
+  if(FG_PAR[m]){f.g={v:{...FG_PAR[m]},th:0,un:'cm'};f.lv=Array(n).fill(false);f.w=90;figGeoP(f)}return f}
 const figU=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;return[dx/n,dy/n]};
 function figArco(p,a1,a2,r){let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
   const f=n=>n.toFixed(1);return `M${f(p[0]+r*Math.cos(a1))} ${f(p[1]+r*Math.sin(a1))}A${r} ${r} 0 0 ${d>0?1:0} ${f(p[0]+r*Math.cos(a1+d))} ${f(p[1]+r*Math.sin(a1+d))}`}
+const figFm=x=>{const r=Math.round(x);return String(Math.abs(x-r)<.01?r:Math.round(x*100)/100).replace('.',',')};
+function figAng(V,A,B){const a=[A[0]-V[0],A[1]-V[1]],b=[B[0]-V[0],B[1]-V[1]],c=(a[0]*b[0]+a[1]*b[1])/((Math.hypot(a[0],a[1])*Math.hypot(b[0],b[1]))||1);return Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI}
+function figAuto(f){const u=(f.g&&f.g.u)||1,un=f.g&&f.g.un!==undefined?f.g.un:'cm';return{len:(p,q)=>figFm(Math.hypot(p[0]-q[0],p[1]-q[1])/u)+(un?' '+un:''),ang:(V,A,B)=>figFm(figAng(V,A,B))+'°'}}
+const figCross=(a,b,c,d)=>{const x=b[0]-a[0],y=b[1]-a[1],p=d[0]-c[0],q=d[1]-c[1],k=x*q-y*p;if(Math.abs(k)<1e-9)return null;const t=((c[0]-a[0])*q-(c[1]-a[1])*p)/k;return[a[0]+x*t,a[1]+y*t]};
+/* pontos (vértices, M, pés de ceviana, pontas de prolongamento) e quem é vizinho de quem */
+function figPts(f){const P=f.p,N=P.length,X={},nb={},dg=f.dg||(f.d?[1,1]:[0,0]),lines=[],extra=[];
+  P.forEach((p,i)=>{X[i]={p,n:f.n[i]||'?'}});
+  const side=[];for(let i=0;i<N;i++)side.push([i,(i+1)%N]);
+  if(N==4){if(dg[0]&&dg[1]){const m=figCross(P[0],P[2],P[1],P[3]);if(m){X[100]={p:m,n:f.mn||'M',ver:f.mv!==false};lines.push([0,100,2],[1,100,3]);extra.push([P[0],P[2]],[P[1],P[3]])}}
+    else{if(dg[0]){lines.push([0,2]);extra.push([P[0],P[2]])}if(dg[1]){lines.push([1,3]);extra.push([P[1],P[3]])}}}
+  if(N==3)(f.cv||[]).forEach((c,j)=>{const v=c.v,B=P[(v+1)%3],C=P[(v+2)%3],A=P[v],id=200+j,dx=C[0]-B[0],dy=C[1]-B[1],L2=dx*dx+dy*dy||1;let t;
+    if(c.k=='alt')t=((A[0]-B[0])*dx+(A[1]-B[1])*dy)/L2;else if(c.k=='med')t=.5;else{const ab=Math.hypot(A[0]-B[0],A[1]-B[1]),ac=Math.hypot(A[0]-C[0],A[1]-C[1]);t=ab/(ab+ac)}
+    const F=[B[0]+dx*t,B[1]+dy*t];X[id]={p:F,n:c.n||({alt:'H',med:'M',bis:'S'})[c.k],ver:c.pv!==false,cv:j,t};
+    const s=(v+1)%3;side[s]=t<0?[id,s,(s+1)%3]:t>1?[s,(s+1)%3,id]:[s,id,(s+1)%3];
+    lines.push([v,id]);extra.push([A,F]);if(t<0)extra.push([F,B]);if(t>1)extra.push([C,F])});
+  const adj=l=>{for(let i=0;i+1<l.length;i++){(nb[l[i]]=nb[l[i]]||[]).push(l[i+1]);(nb[l[i+1]]=nb[l[i+1]]||[]).push(l[i])}};
+  side.forEach(adj);lines.forEach(adj);
+  let per=0;for(let i=0;i<N;i++)per+=Math.hypot(P[i][0]-P[(i+1)%N][0],P[i][1]-P[(i+1)%N][1]);const el=Math.max(24,per/N*.28);
+  for(let i=0;i<N;i++)for(let t=1;t<=2;t++){const o=P[t==1?(i+N-1)%N:(i+1)%N],u=figU(o,P[i]);X[300+i*2+t-1]={p:[P[i][0]+u[0]*el,P[i][1]+u[1]*el],n:'',ext:1}}
+  return{X,nb,extra,N}}
+function figAngLab(f,S,V,A,B){const n=i=>S.X[i].n||'?';if(A>=300){const i=Math.floor((A-300)/2),t=(A-300)%2+1;return'externo em '+n(V)+' (prolonga '+(t==1?n((i+S.N-1)%S.N)+n(i):n((i+1)%S.N)+n(i))+')'}return n(A)+n(V)+'\u0302'+n(B)}
+/* lista de ângulos que podem ser acrescentados (formados pelas linhas desenhadas e externos) */
+function figAngCat(f){const S=figPts(f),P=f.p,N=P.length,out=[],same=(u,w)=>Math.hypot(u[0]-w[0],u[1]-w[1])<1e-3;
+  Object.keys(S.nb).map(Number).sort((a,b)=>a-b).forEach(V=>{const a=[...new Set(S.nb[V])].sort((x,y)=>x-y);
+    for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const v=figAng(S.X[V].p,S.X[a[i]].p,S.X[a[j]].p);if(v<1||v>179)continue;
+      if(V<N){const d1=figU(P[V],P[(V+N-1)%N]),d2=figU(P[V],P[(V+1)%N]),e1=figU(S.X[V].p,S.X[a[i]].p),e2=figU(S.X[V].p,S.X[a[j]].p);if((same(e1,d1)&&same(e2,d2))||(same(e1,d2)&&same(e2,d1)))continue}
+      out.push({id:V+'.'+a[i]+'.'+a[j],ext:0})}});
+  for(let i=0;i<N;i++)for(let t=1;t<=2;t++)out.push({id:i+'.'+(300+i*2+t-1)+'.'+(t==1?(i+1)%N:(i+N-1)%N),ext:1});
+  return out.map(o=>{const s=figAngSpec(f,o.id,S);return s?{...o,lab:s.lab,v:s.v}:null}).filter(Boolean)}
+function figAngSpec(f,id,S){S=S||figPts(f);const[V,A,B]=String(id).split('.').map(Number);if(!S.X[V]||!S.X[A]||!S.X[B])return null;
+  if(A<300&&!(S.nb[V]&&S.nb[V].includes(A)))return null;if(A<300&&B<300&&!(S.nb[V]&&S.nb[V].includes(B)))return null;
+  return{V:S.X[V].p,A:S.X[A].p,B:S.X[B].p,ext:A>=300,vi:V,lab:figAngLab(f,S,V,A,B),v:figAng(S.X[V].p,S.X[A].p,S.X[B].p)}}
 /* desenha a figura no padrão do Syntese: traço preto, vértices em negrito, rótulos sem caixa, arcos nos ângulos */
 function figInnerPoly(f){const P=f.p,N=P.length,T=`font-family:${FG_FONT};fill:#111;stroke:#fff;stroke-width:3.2px;stroke-linejoin:round;paint-order:stroke`,bb=[1e9,1e9,-1e9,-1e9],
   ext=(x,y,w,h)=>{bb[0]=Math.min(bb[0],x-w);bb[1]=Math.min(bb[1],y-h);bb[2]=Math.max(bb[2],x+w);bb[3]=Math.max(bb[3],y+h)},
   c=[P.reduce((s,p)=>s+p[0],0)/N,P.reduce((s,p)=>s+p[1],0)/N],tw=(s,z)=>String(s).length*z*.56,n1=v=>(+v).toFixed(1),
-  txt=(x,y,s,z,w)=>{ext(x,y,tw(s,z)/2,z*.6);return `<text x="${n1(x)}" y="${n1(y+z*.36)}" text-anchor="middle" font-size="${z}" font-weight="${w}" style="${T}">${esc(s)}</text>`};
+  txt=(x,y,s,z,w)=>{ext(x,y,tw(s,z)/2,z*.6);return `<text x="${n1(x)}" y="${n1(y+z*.36)}" text-anchor="middle" font-size="${z}" font-weight="${w}" style="${T}">${esc(s)}</text>`},
+  gg=!!f.g,AU=figAuto(f),S=figPts(f),ln=(a,b,w)=>`<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" stroke="#111" stroke-width="${w}"/>`;
+  const Ls=P.map((p,i)=>{const s=f.l[i]||'';return gg?(f.lv&&f.lv[i]?(s||AU.len(p,P[(i+1)%N])):''):s});
+  const As=P.map((p,i)=>{const a=f.a[i]||{};if(!gg)return a;return{...a,txt:a.ver?(a.txt||AU.ang(p,P[(i+1)%N],P[(i+N-1)%N])):'',arco:a.arco===true?true:a.arco===false?false:!!a.ver}});
   let o='';
-  if(f.d&&N==4)o+=`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="#111" stroke-width="1.2"/><line x1="${P[1][0]}" y1="${P[1][1]}" x2="${P[3][0]}" y2="${P[3][1]}" stroke="#111" stroke-width="1.2"/>`;
+  S.extra.forEach(([a,b])=>{o+=ln(a,b,1.3);ext(a[0],a[1],2,2);ext(b[0],b[1],2,2)});
   o+=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const ax=(f.ax||[]).map(q=>({q,s:figAngSpec(f,q.id,S)})).filter(x=>x.s&&(x.q.ver||x.q.arc));
+  ax.forEach(({s})=>{if(s.ext){const e=s.A;o+=ln(s.V,e,1.3);ext(e[0],e[1],2,2)}});
   P.forEach(p=>{o+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.8" fill="#111"/>`;ext(p[0],p[1],3,3)});
+  Object.keys(S.X).map(Number).filter(k=>k>=100&&k<300).forEach(k=>{const e=S.X[k];if(e.ver===false)return;o+=`<circle cx="${n1(e.p[0])}" cy="${n1(e.p[1])}" r="2.8" fill="#111"/>`;ext(e.p[0],e.p[1],3,3);
+    if(f.nm){const dx=e.p[0]-c[0],dy=e.p[1]-c[1],d=Math.hypot(dx,dy);const ux=d>6?dx/d:.6,uy=d>6?dy/d:.8;o+=txt(e.p[0]+ux*14,e.p[1]+uy*14,e.n,15,600)}});
   if(f.nm)P.forEach((p,i)=>{const dx=p[0]-c[0],dy=p[1]-c[1],n=Math.hypot(dx,dy)||1;o+=txt(p[0]+dx/n*15,p[1]+dy/n*15,f.n[i]||'',15,600)});
-  P.forEach((p,i)=>{const q=P[(i+1)%N],s=f.l[i]||'',mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,dx=(q[0]-p[0])/L,dy=(q[1]-p[1])/L;
+  P.forEach((p,i)=>{const q=P[(i+1)%N],s=Ls[i]||'',mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,L=Math.hypot(q[0]-p[0],q[1]-p[1])||1,dx=(q[0]-p[0])/L,dy=(q[1]-p[1])/L;
     let nx=dy,ny=-dx;if(nx*(mx-c[0])+ny*(my-c[1])<0){nx=-nx;ny=-ny}
-    const k=f.c[i]||0;for(let j=0;j<k;j++){const t=(j-(k-1)/2)*4,ax=mx+dx*t,ay=my+dy*t;o+=`<line x1="${n1(ax-nx*4.5)}" y1="${n1(ay-ny*4.5)}" x2="${n1(ax+nx*4.5)}" y2="${n1(ay+ny*4.5)}" stroke="#111" stroke-width="1.4"/>`}
+    const k=f.c[i]||0;for(let j=0;j<k;j++){const t=(j-(k-1)/2)*4,ax2=mx+dx*t,ay=my+dy*t;o+=`<line x1="${n1(ax2-nx*4.5)}" y1="${n1(ay-ny*4.5)}" x2="${n1(ax2+nx*4.5)}" y2="${n1(ay+ny*4.5)}" stroke="#111" stroke-width="1.4"/>`}
     if(s){const z=12.5,w=tw(s,z),d=(k?13:8)+Math.abs(nx)*w/2+Math.abs(ny)*z*.55;o+=txt(mx+nx*d,my+ny*d,s,z,400)}});
-  P.forEach((p,i)=>{const a=f.a[i]||{},u1=figU(p,P[(i+1)%N]),u2=figU(p,P[(i+N-1)%N]),r=20,desenha=a.arco===true||(a.arco!==false&&a.txt);
-    if(a.reto){const s=11;o+=`<polyline points="${n1(p[0]+u1[0]*s)},${n1(p[1]+u1[1]*s)} ${n1(p[0]+(u1[0]+u2[0])*s)},${n1(p[1]+(u1[1]+u2[1])*s)} ${n1(p[0]+u2[0]*s)},${n1(p[1]+u2[1]*s)}" fill="none" stroke="#111" stroke-width="1.4"/>`}
-    else if(desenha)o+=`<path d="${figArco(p,Math.atan2(u1[1],u1[0]),Math.atan2(u2[1],u2[0]),r)}" fill="none" stroke="#111" stroke-width="1.4"/>`;
-    if(a.txt){const bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.hypot(bx,by)||1,X=bx/bl,Y=by/bl,z=12.5,w=tw(a.txt,z),sg=a.fora?-1:1,d=r+5+Math.abs(X)*w/2+Math.abs(Y)*z*.55;o+=txt(p[0]+X*d*sg,p[1]+Y*d*sg,a.txt,z,400)}});
+  const lin=(a,b,s)=>{if(!s)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,dx=(b[0]-a[0])/L,dy=(b[1]-a[1])/L;let nx=dy,ny=-dx;if(ny>0||(ny==0&&nx<0)){nx=-nx;ny=-ny}
+    const z=12.5,w=tw(s,z),d=7+Math.abs(nx)*w/2+Math.abs(ny)*z*.55;o+=txt(mx+nx*d,my+ny*d,s,z,400)};
+  if(N==4){const dg=f.dg||(f.d?[1,1]:[0,0]),dl=f.dgl||[];[[0,2],[1,3]].forEach(([a,b],k)=>{if(!dg[k])return;const q=dl[k]||{};const s=gg?(q.ver?(q.txt||AU.len(P[a],P[b])):''):(q.ver!==false?q.txt||'':'');lin(P[a],P[b],s)})}
+  if(N==3)(f.cv||[]).forEach((cv,j)=>{const e=S.X[200+j];if(!e)return;const s=cv.ver?(cv.txt||(gg?AU.len(P[cv.v],e.p):'')):'';lin(P[cv.v],e.p,s)});
+  const cnt={};
+  const arc=(V,A,B,ar,rt,r,tx,vi)=>{const u1=figU(V,A),u2=figU(V,B);
+    if(rt){const s=11+(r-20)*.6;o+=`<polyline points="${n1(V[0]+u1[0]*s)},${n1(V[1]+u1[1]*s)} ${n1(V[0]+(u1[0]+u2[0])*s)},${n1(V[1]+(u1[1]+u2[1])*s)} ${n1(V[0]+u2[0]*s)},${n1(V[1]+u2[1]*s)}" fill="none" stroke="#111" stroke-width="1.4"/>`}
+    else if(ar)o+=`<path d="${figArco(V,Math.atan2(u1[1],u1[0]),Math.atan2(u2[1],u2[0]),r)}" fill="none" stroke="#111" stroke-width="1.4"/>`;
+    if(tx){const bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.hypot(bx,by)||1,X=bx/bl,Y=by/bl,z=12.5,w=tw(tx,z),vv=figAng(V,A,B),d=r+5+Math.abs(X)*w/2+Math.abs(Y)*z*.55+(vv<40?(40-vv)*.6:0);o+=txt(V[0]+X*d,V[1]+Y*d,tx,z,400)}};
+  P.forEach((p,i)=>{const a=As[i]||{},A=P[(i+1)%N],B=P[(i+N-1)%N],desenha=a.arco===true||(a.arco!==false&&a.txt);
+    if(a.reto||desenha)cnt[i]=1;
+    let tx=a.txt,r=20;if(a.txt&&a.fora){const u1=figU(p,A),u2=figU(p,B),bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.hypot(bx,by)||1,X=bx/bl,Y=by/bl,z=12.5,w=tw(a.txt,z),d=r+5+Math.abs(X)*w/2+Math.abs(Y)*z*.55;
+      arc(p,A,B,!a.reto&&desenha,!!a.reto,r,'');o+=txt(p[0]-X*d,p[1]-Y*d,a.txt,z,400);return}
+    arc(p,A,B,!a.reto&&desenha,!!a.reto,r,tx||'')});
+  ax.forEach(({q,s})=>{const k=cnt[s.vi]||0;cnt[s.vi]=k+1;const rt=q.arc!==false&&Math.abs(s.v-90)<.3&&q.arc;arc(s.V,s.A,s.B,!!q.arc&&!rt,!!rt,20+8*k,q.ver?(q.txt||figFm(s.v)+'°'):'')});
   return{o,bb}}
 
 
@@ -85,8 +153,10 @@ function figExpr(src){let s=String(src||'').toLowerCase().replace(/\s+/g,'').rep
   try{const f=E();if(p<V.length)return null;f(1);return f}catch(e){return null}}
 
 /* ---------- Plano cartesiano ---------- */
-function figNovaCart(){return{t:'cart',x:[-5,5],y:[-5,5],passo:1,grade:true,nums:true,pts:[{n:'A',x:2,y:3,co:true}],liga:'',fecha:false,fn:[]}}
-function figInnerCart(f,s,ox,oy){s=s||22;ox=ox||0;oy=oy||0;const[x0,x1]=f.x,[y0,y1]=f.y,W=(x1-x0)*s,H=(y1-y0)*s,X=x=>ox+(x-x0)*s,Y=y=>oy+(y1-y)*s,bb=[ox,oy,ox+W,oy+H],pt=f.passo||1,id='cp'+(++FGID);let o='';
+function figNovaCart(){return{t:'cart',x:[-5,5],y:[-5,5],passo:1,grade:true,nums:true,pts:[{n:'A',x:2,y:3,co:true}],liga:'',fecha:false,fn:[],iso:true,w:90}}
+/* quadro do plano: 330 × 260; mesma escala nos dois eixos (iso) ou cada eixo preenchendo o quadro */
+function figCartEsc(f){const xr=f.x[1]-f.x[0],yr=f.y[1]-f.y[0],a=Math.min(300/xr,236/yr),sx=f.iso===false?300/xr:a,sy=f.iso===false?236/yr:a;return{sx,sy,s:sx,ox:(330-xr*sx)/2,oy:(260-yr*sy)/2+2}}
+function figInnerCart(f){const G=figCartEsc(f),sx=G.sx,sy=G.sy,ox=G.ox,oy=G.oy,s=sx;const[x0,x1]=f.x,[y0,y1]=f.y,W=(x1-x0)*sx,H=(y1-y0)*sy,X=x=>ox+(x-x0)*sx,Y=y=>oy+(y1-y)*sy,bb=[ox,oy,ox+W,oy+H],pt=f.passo||1,id='cp'+(++FGID);let o='';
   o+=`<defs><clipPath id="${id}"><rect x="${ox}" y="${oy}" width="${W}" height="${H}"/></clipPath></defs>`;
   if(f.grade){for(let k=Math.ceil(x0/pt)*pt;k<=x1+1e-9;k+=pt)o+=`<line x1="${figN(X(k))}" y1="${oy}" x2="${figN(X(k))}" y2="${oy+H}" stroke="#d4d4d4" stroke-width=".8"/>`;
     for(let k=Math.ceil(y0/pt)*pt;k<=y1+1e-9;k+=pt)o+=`<line x1="${ox}" y1="${figN(Y(k))}" x2="${ox+W}" y2="${figN(Y(k))}" stroke="#d4d4d4" stroke-width=".8"/>`}
@@ -96,7 +166,7 @@ function figInnerCart(f,s,ox,oy){s=s||22;ox=ox||0;oy=oy||0;const[x0,x1]=f.x,[y0,
   o+=figTxt(bb,ox+W+14,py+9,'x',12.5,400)+figTxt(bb,px+11,oy-8,'y',12.5,400);
   if(f.nums!==false){for(let k=Math.ceil(x0/pt)*pt;k<=x1+1e-9;k+=pt){if(Math.abs(k)<1e-9)continue;o+=`<line x1="${figN(X(k))}" y1="${figN(py-3)}" x2="${figN(X(k))}" y2="${figN(py+3)}" stroke="#111" stroke-width="1"/>`+figTxt(bb,X(k),py+12,String(+k.toFixed(2)),10.5,400)}
     for(let k=Math.ceil(y0/pt)*pt;k<=y1+1e-9;k+=pt){if(Math.abs(k)<1e-9)continue;o+=`<line x1="${figN(px-3)}" y1="${figN(Y(k))}" x2="${figN(px+3)}" y2="${figN(Y(k))}" stroke="#111" stroke-width="1"/>`+figTxt(bb,px-11,Y(k),String(+k.toFixed(2)),10.5,400)}
-    if(x0<=0&&x1>=0&&y0<=0&&y1>=0)o+=figTxt(bb,px-8,py+11,'0',10.5,400)}
+    if(x0<=0&&x1>=0&&y0<=0&&y1>=0)o+=figTxt(bb,sy>=16?px-8:px+8,py+11,'0',10.5,400)}
   (f.fn||[]).forEach(g=>{const F=figExpr(g.e);if(!F)return;let d='',pen=false,last=null;const n=320;
     for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,y=F(x);if(!isFinite(y)||Math.abs(y)>1e4||(last!==null&&Math.abs(y-last)>(y1-y0)*4)){pen=false;last=null;continue}
       d+=(pen?'L':'M')+figN(X(x))+' '+figN(Y(y));pen=true;last=y}

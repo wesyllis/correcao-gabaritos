@@ -62,7 +62,7 @@ async function qSalva(){const e=Q.e;
 /* ---------- Figuras: escolha do tipo e editores ---------- */
 let FG={f:null,aba:'lados',grade:true,fundo:null};
 const FG_TIT={poly:'Polígono',circ:'Circunferência',cart:'Plano cartesiano',graf:'Gráfico',tab:'Tabela',img:'Imagem'};
-const FG_ABAS={poly:[['forma','Forma'],['lados','Lados'],['angs','Ângulos'],['marcas','Marcas']],circ:[['pts','Pontos'],['segs','Segmentos'],['angs','Ângulos'],['forma','Forma']],cart:[['plano','Plano'],['pontos','Pontos'],['ligar','Ligar'],['funcoes','Funções']],graf:[['tipo','Tipo'],['dados','Dados'],['aspecto','Aspecto']],tab:[['dados','Tabela'],['aspecto','Aspecto']]};
+const FG_ABAS={poly:[['forma','Forma'],['lados','Lados'],['angs','Ângulos'],['linhas','Linhas'],['marcas','Marcas']],circ:[['pts','Pontos'],['segs','Segmentos'],['angs','Ângulos'],['forma','Forma']],cart:[['plano','Plano'],['pontos','Pontos'],['ligar','Ligar'],['funcoes','Funções']],graf:[['tipo','Tipo'],['dados','Dados'],['aspecto','Aspecto']],tab:[['dados','Tabela'],['aspecto','Aspecto']]};
 function fgTipos(){const T=[['polygon','Polígono','Triângulos e quadriláteros','poly'],['circle','Circunferência','Raio, cordas, ângulos','circ'],['cart','Plano cartesiano','Pontos, retas, funções','cart'],['chart-bar','Gráfico','Colunas, linhas, setores','graf'],['table','Tabela','Dados e frequência','tab'],['photo','Imagem','Arquivo, foto ou colar','img'],['cube','Sólido','Prismas, pirâmides, cilindro',0]];
   h(`${cabec('Figura','Escolha o tipo','qEdDes()')}<div class=ig2>${T.map(([i,n,l,k])=>`<button class="tl ${k?'':'off'}" type=button ${k?`onclick="fgNovo('${k}')"`:'disabled'}>${TI2(i,20)}<b>${n}</b><span>${k?l:'Em breve'}</span></button>`).join('')}</div><small class=f11>Use "Imagem" para uma figura pronta (arquivo, foto da tela ou da prova). O editor de figuras desenha no padrão do Syntese.</small>`,'gab')}
 const TI2=(n,z)=>{const X={photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-4 4 3 3-2 6 4"/>',polygon:'<path d="M12 3l8 6-3 11H7L4 9z"/>',circle:'<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/>',cart:'<path d="M12 3v18M3 12h18"/><path d="M15 9l3-3"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
@@ -73,28 +73,31 @@ const fgNomes=f=>f.p.map((p,i)=>(f.n[i]||'?')+(f.n[(i+1)%f.p.length]||'?'));
 function fgDes(){const f=FG.f,t=f.t;
   h(`${cabec('Figura',FG_TIT[t],'qEdDes()')}
   <div class=fgx><div class=fgc><div class=fr>${t=='poly'?`<span class=f1i>Modelo</span><button class="tg on" type=button onclick=fgModelo()>${esc(f.m)}</button>`:''}${t=='graf'||t=='tab'?'':`<label class=tg style="margin-left:auto"><input type=file accept="image/*" hidden onchange="fgFundo(this)">${FG.fundo?'Trocar decalque':'Decalcar imagem'}</label>${FG.fundo?'<button class=tg type=button onclick="FG.fundo=null;fgCanvas()">Tirar decalque</button>':''}`}</div>
-  <div class=fgcv>${t=='graf'||t=='tab'?'<div id=fgv></div>':'<svg id=fgs viewBox="-12 -8 354 186"></svg>'}</div><small class=f11>${t=='graf'||t=='tab'?'A figura é atualizada conforme você edita.':t=='cart'?'Arraste os pontos verdes: eles encaixam nas posições inteiras.':t=='circ'?'Arraste os pontos verdes ao longo da circunferência.':'Arraste os pontos verdes para moldar a figura.'}</small></div>
+  <div class=fgcv>${t=='graf'||t=='tab'?'<div id=fgv></div>':'<svg id=fgs viewBox="-12 -8 354 186"></svg>'}</div><small class=f11>${t=='graf'||t=='tab'?'A figura é atualizada conforme você edita.':t=='cart'?'Arraste os pontos verdes: eles encaixam nas posições inteiras.':t=='circ'?'Arraste os pontos verdes ao longo da circunferência.':f.g?'Digite as medidas na aba Forma; a figura se desenha sozinha.':'Arraste os pontos verdes para moldar a figura.'}</small></div>
   <div class=fgp><div class=fg id=fgtabs>${FG_ABAS[t].map(([k,x])=>`<button class="tg ${FG.aba==k?'on':''}" type=button onclick="FG.aba='${k}';fgPainel()">${x}</button>`).join('')}</div><div id=fgpn></div></div></div>
   <div class=ebt><button type=button onclick=fgUsar()>Usar figura</button><button class=g type=button onclick=qEdDes()>Cancelar</button></div>`,'gab');
   $('#app').classList.add('wide');fgCanvas();fgPainel();fgBind()}
 /* geometria do plano na área de edição */
-function fgCartEsc(f){const xr=f.x[1]-f.x[0],yr=f.y[1]-f.y[0],s=Math.min(300/xr,150/yr);return{s,ox:(330-xr*s)/2,oy:(170-yr*s)/2+2}}
+const fgCartEsc=f=>figCartEsc(f);
 function fgCanvas(){const f=FG.f;if(f.t=='graf'||f.t=='tab'){const v=$('#fgv');if(v)v.innerHTML=figSvg(f,420);return}const s=$('#fgs');if(!s)return;let o,h='';
   const fundo=FG.fundo?`<image href="${FG.fundo}" x="0" y="0" width="330" height="170" opacity=".35" preserveAspectRatio="xMidYMid meet"/>`:'';
-  if(f.t=='cart'){const g=fgCartEsc(f);o=figInnerCart(f,g.s,g.ox,g.oy).o;h=f.pts.map((p,i)=>`<circle class=fgh data-i="${i}" cx="${(g.ox+(p.x-f.x[0])*g.s).toFixed(1)}" cy="${(g.oy+(f.y[1]-p.y)*g.s).toFixed(1)}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`).join('')}
+  if(f.t=='cart'){const g=fgCartEsc(f);o=figInnerCart(f).o;s.setAttribute('viewBox','-16 -18 362 296');h=f.pts.map((p,i)=>`<circle class=fgh data-i="${i}" cx="${(g.ox+(p.x-f.x[0])*g.sx).toFixed(1)}" cy="${(g.oy+(f.y[1]-p.y)*g.sy).toFixed(1)}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`).join('')}
   else if(f.t=='circ'){o=figInnerCirc(f).o;h=f.pts.map((p,i)=>{const q=figPc(f,i);return `<circle class=fgh data-i="${i}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`}).join('')}
-  else{o=figInnerPoly(f).o;h=f.p.map((p,i)=>`<circle class=fgh data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`).join('')}
+  else{const rp=figInnerPoly(f);o=rp.o;s.setAttribute('viewBox',`${Math.min(-12,rp.bb[0]-6).toFixed(0)} ${Math.min(-8,rp.bb[1]-6).toFixed(0)} ${(Math.max(342,rp.bb[2]+6)-Math.min(-12,rp.bb[0]-6)).toFixed(0)} ${(Math.max(178,rp.bb[3]+6)-Math.min(-8,rp.bb[1]-6)).toFixed(0)}`);h=f.g?'':f.p.map((p,i)=>`<circle class=fgh data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`).join('')}
   s.innerHTML=fundo+o+h}
 function fgBind(){const s=$('#fgs');if(!s)return;let dr=-1;
   const pos=e=>{const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y]};
   s.onpointerdown=e=>{const t=e.target.closest&&e.target.closest('.fgh');if(!t)return;dr=+t.dataset.i;try{s.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()};
   s.onpointermove=e=>{if(dr<0)return;let[x,y]=pos(e);const f=FG.f;
     if(f.t=='circ'){const a=Math.atan2(-(y-FG_C0[1]),x-FG_C0[0])*180/Math.PI,st=FG.grade?5:1;f.pts[dr].a=((Math.round(a/st)*st)%360+360)%360;fgCanvas();if(FG.aba=='pts')fgPainel(1);return}
-    if(f.t=='cart'){const g=fgCartEsc(f),cx=Math.round((x-g.ox)/g.s+f.x[0]),cy=Math.round(f.y[1]-(y-g.oy)/g.s);f.pts[dr].x=Math.min(f.x[1],Math.max(f.x[0],cx));f.pts[dr].y=Math.min(f.y[1],Math.max(f.y[0],cy));fgCanvas();if(FG.aba=='pontos')fgPainel(1);return}
+    if(f.t=='cart'){const g=fgCartEsc(f),cx=Math.round((x-g.ox)/g.sx+f.x[0]),cy=Math.round(f.y[1]-(y-g.oy)/g.sy);f.pts[dr].x=Math.min(f.x[1],Math.max(f.x[0],cx));f.pts[dr].y=Math.min(f.y[1],Math.max(f.y[0],cy));fgCanvas();if(FG.aba=='pontos')fgPainel(1);return}
     const g=FG.grade?5:1;x=Math.min(322,Math.max(8,Math.round(x/g)*g));y=Math.min(160,Math.max(14,Math.round(y/g)*g));f.p[dr]=[x,y];fgCanvas()};
   s.onpointerup=s.onpointercancel=()=>{dr=-1}}
 function fgModelo(){const f=FG.f,s=document.createElement('select');Object.keys(FG_MOD).forEach(m=>{const o=document.createElement('option');o.textContent=m;o.selected=m==f.m;s.appendChild(o)});
-  s.onchange=()=>{const v=figNova(s.value);v.nm=f.nm;v.l=v.p.map((_,i)=>f.l[i]||'');v.a=v.p.map((_,i)=>f.a[i]||{txt:''});v.c=v.p.map((_,i)=>f.c[i]||0);v.n=v.p.map((_,i)=>f.n[i]||'ABCD'[i]);FG.f=v;fgDes()};abreSel(s,()=>{})}
+  s.onchange=()=>{const v=figNova(s.value);v.nm=f.nm;v.l=v.p.map((_,i)=>f.l[i]||'');v.a=v.p.map((_,i)=>f.a[i]||{txt:''});v.c=v.p.map((_,i)=>f.c[i]||0);v.n=v.p.map((_,i)=>f.n[i]||'ABCD'[i]);
+    if(v.g){v.lv=v.p.map((_,i)=>!!v.l[i]);v.a.forEach(a=>{if(a.txt)a.ver=true});v.w=f.w||v.w;if(f.g){v.g.un=f.g.un;v.g.th=f.g.th||0}figGeoP(v)}
+    if(v.p.length==f.p.length){if(f.dg)v.dg=f.dg.slice();else if(f.d)v.dg=[1,1];v.dgl=f.dgl;v.mn=f.mn;v.mv=f.mv}
+    FG.f=v;fgDes()};abreSel(s,()=>{})}
 function fgFundo(i){const fl=i.files[0];i.value='';if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);FG.fundo=c.toDataURL('image/jpeg',.7);fgDes()};im.onerror=()=>msg('Não consegui abrir esta imagem.');im.src=r.result};r.readAsDataURL(fl)}
 function fgUsar(){Q.e.figura=JSON.stringify(FG.f);qEdDes()}
 /* painéis */
@@ -105,15 +108,76 @@ function fgPainel(manter){const f=FG.f,p=$('#fgpn');if(!p)return;
   document.querySelectorAll('#fgtabs .tg').forEach((b,i)=>b.classList.toggle('on',FG_ABAS[f.t][i]&&FG_ABAS[f.t][i][0]==FG.aba));
   if(manter&&document.activeElement&&p.contains(document.activeElement))return;
   p.innerHTML=f.t=='circ'?fgPCirc(f):f.t=='cart'?fgPCart(f):f.t=='graf'?fgPGraf(f):f.t=='tab'?fgPTab(f):fgPPoly(f);melhoraSel()}
-function fgPPoly(f){const N=f.p.length,nm=fgNomes(f);
+function fgPPolyOld(f){const N=f.p.length,nm=fgNomes(f);
   if(FG.aba=='forma')return `<label class=f1>Nomes dos vértices</label><div class=fr>${f.n.map((n,i)=>`<input class="fi fgn" maxlength=2 value="${esc(n)}" oninput="FG.f.n[${i}]=this.value;fgCanvas()">`).join('')}</div>
     <div class=fg><button class="tg ${f.nm?'on':''}" type=button onclick="FG.f.nm=!FG.f.nm;fgCanvas();fgPainel()">Mostrar nomes</button><button class="tg ${FG.grade?'on':''}" type=button onclick="FG.grade=!FG.grade;fgPainel()">Alinhar à grade</button></div>
     <div class=fg><button class=tg type=button onclick="FG.f.p=figNova(FG.f.m).p;fgCanvas()">Restaurar a forma do modelo</button></div>`;
   if(FG.aba=='lados')return nm.map((n,i)=>`<div class=fr2><b class=fgl>${esc(n)}</b><input class=fi placeholder="sem rótulo" value="${esc(f.l[i]||'')}" oninput="FG.f.l[${i}]=this.value;fgCanvas()"></div>`).join('')+'<small class=f11>Exemplos: x + 9, 8 cm, 2x + 3.</small>';
   if(FG.aba=='angs')return f.p.map((_,i)=>{const a=f.a[i]=f.a[i]||{txt:''},arc=!!a.reto?false:(a.arco===true||(a.arco!==false&&!!a.txt));
     return `<div class=fr2><b class=fgl>${esc(f.n[i]||'?')}</b><input class=fi placeholder="sem rótulo" value="${esc(a.txt||'')}" oninput="FG.f.a[${i}].txt=this.value;fgCanvas()"><button class="tg ${arc?'on':''}" type=button onclick="fgAng(${i},'arc')">Arco</button><button class="tg ${a.reto?'on':''}" type=button onclick="fgAng(${i},'reto')">Reto</button><button class="tg ${a.fora?'on':''}" type=button onclick="fgAng(${i},'fora')">Fora</button></div>`}).join('')+'<small class=f11>Exemplo: (3x + 10)°. O arco aparece sozinho quando há rótulo. "Fora" põe o rótulo fora do ângulo.</small>';
-  return `<label class=f1>Lados congruentes (toque para trocar 0, 1, 2 ou 3 traços)</label><div class=fr>${nm.map((n,i)=>`<button class="tg ${f.c[i]?'on':''}" type=button onclick="fgCong(${i})">${esc(n)}${f.c[i]?' · '+f.c[i]:''}</button>`).join('')}</div>${N==4?`<div class=fg><button class="tg ${f.d?'on':''}" type=button onclick="FG.f.d=!FG.f.d;fgCanvas();fgPainel()">Diagonais</button></div>`:''}<small class=f11>Ângulo reto: aba Ângulos, botão Reto.</small>`}
-function fgAng(i,k){const a=FG.f.a[i];if(k=='reto'){a.reto=!a.reto}else if(k=='fora'){a.fora=!a.fora}else{const arc=!a.reto&&(a.arco===true||(a.arco!==false&&!!a.txt));a.arco=!arc;if(a.reto)a.reto=false}fgCanvas();fgPainel()}
+  return `<label class=f1>Lados congruentes (toque para trocar 0, 1, 2 ou 3 traços)</label><div class=fr>${nm.map((n,i)=>`<button class="tg ${f.c[i]?'on':''}" type=button onclick="fgCong(${i})">${esc(n)}${f.c[i]?' · '+f.c[i]:''}</button>`).join('')}</div><small class=f11>Ângulo reto: aba Ângulos, botão Reto.</small>`}
+const FG_ORD={'Triângulo':['ab','bc','ca'],'Triângulo retângulo':['ab','ac'],'Paralelogramo':['ab','ad','al'],'Retângulo':['ab','ad'],'Quadrado':['ab'],'Losango':['ab','al'],'Trapézio':['ab','cd','h','dx']};
+function fgCampo(f,k){const n=i=>f.n[i]||'?',par={ab:n(0)+n(1),bc:n(1)+n(2),ca:n(2)+n(0),ac:n(0)+n(2),ad:n(0)+n(3),cd:n(2)+n(3)};
+  if(k=='h')return'Altura';if(k=='al')return'Ângulo em '+n(0)+' (°)';if(k=='dx')return'Deslocamento de '+n(3);
+  return(f.m=='Trapézio'?(k=='ab'?'Base maior ':'Base menor '):f.m=='Triângulo retângulo'?'Cateto ':'Lado ')+par[k]}
+function fgPPoly(f){const N=f.p.length,nm=fgNomes(f),leg=!f.g;
+  if(FG.aba=='linhas')return fgLinhas(f);
+  if(leg)return fgPPolyOld(f);
+  const au=figAuto(f);
+  if(FG.aba=='forma'){const g=f.g;
+    return `<label class=f1>Medidas para desenhar</label>${(FG_ORD[f.m]||[]).map(k=>`<div class=fr2><span class=f1i style="width:150px;flex:none">${esc(fgCampo(f,k))}</span>${fgNum(g.v[k]===undefined?'':g.v[k],`fgPar('${k}',this.value)`,k=='dx'?' placeholder="isósceles"':'')}</div>`).join('')}
+    <small class=f11 id=fgw style="color:var(--lo)"></small>
+    <label class=f1>Nomes dos vértices</label><div class=fr>${f.n.map((n,i)=>`<input class="fi fgn" maxlength=2 value="${esc(n)}" oninput="FG.f.n[${i}]=this.value;fgCanvas()">`).join('')}</div>
+    <div class=fr2><span class=f1i style="width:150px;flex:none">Unidade das medidas</span><input class="fi fgnum" maxlength=4 value="${esc(g.un===undefined?'cm':g.un)}" oninput="FG.f.g.un=this.value;fgCanvas()"></div>
+    <label class=f1>Girar a figura</label><div class=fr><button class=tg type=button onclick="fgGira(-15)">−15°</button>${fgNum(g.th||0,'fgTh(this.value)')}<button class=tg type=button onclick="fgGira(15)">+15°</button></div>
+    <label class=f1 id=fgwl>Largura na prova: ${f.w||90}% da coluna</label><input type=range min=25 max=100 step=5 value="${f.w||90}" oninput="FG.f.w=+this.value;$('#fgwl').textContent='Largura na prova: '+this.value+'% da coluna'">
+    <div class=fg><button class="tg ${f.nm?'on':''}" type=button onclick="FG.f.nm=!FG.f.nm;fgCanvas();fgPainel()">Mostrar nomes</button></div>
+    <small class=f11>Os rótulos são só texto: podem ser letras ou polinômios e não precisam coincidir com as medidas. Rótulo vazio com "Ver" ligado mostra a medida automática.</small>`}
+  if(FG.aba=='lados')return nm.map((n,i)=>`<div class=fr2><b class=fgl>${esc(n)}</b><input class=fi placeholder="${esc(au.len(f.p[i],f.p[(i+1)%N]))}" value="${esc(f.l[i]||'')}" oninput="fgLbl(${i},this.value,this)"><button class="tg ${f.lv[i]?'on':''}" type=button onclick="fgVer(${i})">Ver</button></div>`).join('')+'<small class=f11>Digite um texto (x + 9, 8 cm, y) ou deixe vazio para a medida automática.</small>';
+  if(FG.aba=='angs')return f.p.map((p,i)=>{const a=f.a[i]=f.a[i]||{txt:''},arc=!a.reto&&(a.arco===true||(a.arco!==false&&!!a.ver));
+    return `<div class=fr2><b class=fgl>${esc(f.n[i]||'?')}</b><input class=fi placeholder="${esc(au.ang(p,f.p[(i+1)%N],f.p[(i+N-1)%N]))}" value="${esc(a.txt||'')}" oninput="fgAngT(${i},this.value,this)"><button class="tg ${a.ver?'on':''}" type=button onclick="fgAng(${i},'ver')">Ver</button><button class="tg ${arc?'on':''}" type=button onclick="fgAng(${i},'arc')">Arco</button><button class="tg ${a.reto?'on':''}" type=button onclick="fgAng(${i},'reto')">Reto</button><button class="tg ${a.fora?'on':''}" type=button onclick="fgAng(${i},'fora')">Fora</button></div>`}).join('')+'<small class=f11>Exemplo: (3x + 10)°. Vazio com "Ver" ligado mostra o valor da figura.</small>';
+  return `<label class=f1>Lados congruentes (toque para trocar 0, 1, 2 ou 3 traços)</label><div class=fr>${nm.map((n,i)=>`<button class="tg ${f.c[i]?'on':''}" type=button onclick="fgCong(${i})">${esc(n)}${f.c[i]?' · '+f.c[i]:''}</button>`).join('')}</div>`}
+function fgPar(k,v){const f=FG.f,g=f.g,w=$('#fgw'),old=g.v[k],n=parseFloat(String(v).replace(',','.'));
+  if(k=='dx'&&String(v).trim()==='')g.v.dx=undefined;else if(isFinite(n))g.v[k]=n;else return;
+  if(!figGeoP(f)){g.v[k]=old;if(w)w.textContent=f.m=='Triângulo'?'Estes lados não formam um triângulo: cada lado precisa ser menor que a soma dos outros dois.':'Confira os valores: medidas maiores que zero e ângulo entre 1° e 179°.';return}
+  const al=g.v.al,r=Math.max(...(FG_ORD[f.m]||[]).filter(x=>x!='al'&&x!='dx').map(x=>g.v[x]||0))/Math.max(1e-9,Math.min(...(FG_ORD[f.m]||[]).filter(x=>x!='al'&&x!='dx').map(x=>g.v[x]||1e9)));
+  if(w)w.textContent=al!==undefined&&(al<20||al>160)?'Ângulo muito agudo: a figura fica achatada.':r>6?'Medidas muito diferentes: a figura fica fina.':'';fgCanvas()}
+function fgTh(v){const n=parseFloat(String(v).replace(',','.'));if(!isFinite(n))return;FG.f.g.th=n;figGeoP(FG.f);fgCanvas()}
+function fgGira(d){const g=FG.f.g;g.th=Math.round((((g.th||0)+d+180)%360+360)%360-180);figGeoP(FG.f);fgCanvas();fgPainel()}
+function fgVer(i){FG.f.lv[i]=!FG.f.lv[i];fgCanvas();fgPainel()}
+function fgLbl(i,v,el){const f=FG.f;f.l[i]=v;if(v&&!f.lv[i]){f.lv[i]=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgAngT(i,v,el){const a=FG.f.a[i];a.txt=v;if(v&&!a.ver){a.ver=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgAng(i,k){const f=FG.f,a=f.a[i];
+  if(k=='reto')a.reto=!a.reto;else if(k=='fora')a.fora=!a.fora;else if(k=='ver')a.ver=!a.ver;
+  else{const arc=!a.reto&&(a.arco===true||(a.arco!==false&&(f.g?!!a.ver:!!a.txt)));a.arco=!arc;if(a.reto)a.reto=false}
+  fgCanvas();fgPainel()}
+/* linhas auxiliares, cevianas e ângulos extras */
+const fgAxLimpa=(f,alvo)=>{f.ax=(f.ax||[]).filter(q=>figAngSpec(f,q.id)&&!(alvo&&String(q.id).split('.').some(x=>+x>=200&&+x<300)))};
+function fgDiag(k){const f=FG.f,dg=(f.dg||(f.d?[1,1]:[0,0])).slice();dg[k]=dg[k]?0:1;f.dg=dg;f.d=false;fgAxLimpa(f);fgCanvas();fgPainel()}
+function fgLd(k,v,el){const f=FG.f;f.dgl=f.dgl||[{},{}];const q=f.dgl[k]=f.dgl[k]||{};q.txt=v;if(v&&!q.ver){q.ver=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgLdV(k){const f=FG.f;f.dgl=f.dgl||[{},{}];const q=f.dgl[k]=f.dgl[k]||{};q.ver=!q.ver;fgCanvas();fgPainel()}
+function fgCvAdd(k,v){const f=FG.f;f.cv=f.cv||[];f.cv.push({k,v,ver:false});fgCanvas();fgPainel()}
+function fgCvDel(j){const f=FG.f;f.cv.splice(j,1);fgAxLimpa(f,1);fgCanvas();fgPainel()}
+function fgCvT(j,v,el){const c=FG.f.cv[j];c.txt=v;if(v&&!c.ver){c.ver=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgCvV(j){const c=FG.f.cv[j];c.ver=!c.ver;fgCanvas();fgPainel()}
+function fgAxMenu(){const f=FG.f,usados=new Set((f.ax||[]).map(q=>q.id)),lista=figAngCat(f).filter(c=>!usados.has(c.id));
+  if(!lista.length)return msg('Não há mais ângulos para acrescentar.');
+  const s=document.createElement('select');const o0=document.createElement('option');o0.textContent='Escolha o ângulo';o0.value='';s.appendChild(o0);
+  lista.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.lab+' ('+figFm(c.v)+'°)';s.appendChild(o)});
+  s.onchange=()=>{if(!s.value)return;f.ax=f.ax||[];f.ax.push({id:s.value,ver:true,arc:true,txt:''});fgCanvas();fgPainel()};abreSel(s,()=>{})}
+function fgAxT(i,v,el){const q=FG.f.ax[i];q.txt=v;if(v&&!q.ver){q.ver=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgAxK(i,k){const q=FG.f.ax[i];q[k]=!q[k];fgCanvas();fgPainel()}
+function fgAxDel(i){FG.f.ax.splice(i,1);fgCanvas();fgPainel()}
+function fgLinhas(f){const N=f.p.length,S=figPts(f),dg=f.dg||(f.d?[1,1]:[0,0]),n=i=>f.n[i]||'?',au=figAuto(f);let h='';
+  if(N==4){h+=`<label class=f1>Diagonais</label><div class=fg><button class="tg ${dg[0]?'on':''}" type=button onclick="fgDiag(0)">${esc(n(0)+n(2))}</button><button class="tg ${dg[1]?'on':''}" type=button onclick="fgDiag(1)">${esc(n(1)+n(3))}</button></div>`;
+    if(dg[0]&&dg[1])h+=`<div class=fr2><span class=f1i>Ponto de encontro</span><input class="fi fgn" maxlength=2 value="${esc(f.mn||'M')}" oninput="FG.f.mn=this.value;fgCanvas()"><button class="tg ${f.mv!==false?'on':''}" type=button onclick="FG.f.mv=FG.f.mv===false;fgCanvas();fgPainel()">Ver ponto</button></div>`;
+    [0,1].forEach(k=>{if(!dg[k])return;const q=(f.dgl&&f.dgl[k])||{},a=k,b=k+2;h+=`<div class=fr2><b class=fgl>${esc(n(a)+n(b))}</b><input class=fi placeholder="${f.g?esc(au.len(f.p[a],f.p[b])):'sem rótulo'}" value="${esc(q.txt||'')}" oninput="fgLd(${k},this.value,this)"><button class="tg ${q.ver?'on':''}" type=button onclick="fgLdV(${k})">Ver</button></div>`})}
+  if(N==3){h+=`<label class=f1>Cevianas (toque no vértice de origem)</label>`+[['alt','Altura'],['med','Mediana'],['bis','Bissetriz']].map(([k,t])=>`<div class=fr><span class=f1i style="width:84px;flex:none">${t}</span>${[0,1,2].map(v=>`<button class=tg type=button onclick="fgCvAdd('${k}',${v})">${esc(n(v))}</button>`).join('')}</div>`).join('');
+    (f.cv||[]).forEach((c,j)=>{const e=S.X[200+j];if(!e)return;h+=`<div class=rowc><div class=fr2><b style="font-size:var(--fs-s);flex:1">${({alt:'Altura',med:'Mediana',bis:'Bissetriz'})[c.k]} de ${esc(n(c.v))}</b><span class=f1i>ponto</span><input class="fi fgn" maxlength=2 value="${esc(c.n||e.n)}" oninput="FG.f.cv[${j}].n=this.value;fgCanvas()"><button class=sx type=button aria-label="Tirar" onclick="fgCvDel(${j})">✕</button></div><div class=fr2><input class=fi placeholder="${f.g?esc(au.len(f.p[c.v],e.p)):'sem rótulo'}" value="${esc(c.txt||'')}" oninput="fgCvT(${j},this.value,this)"><button class="tg ${c.ver?'on':''}" type=button onclick="fgCvV(${j})">Ver medida</button></div></div>`})}
+  h+=`<label class=f1>Ângulos acrescentados</label>`;
+  (f.ax||[]).forEach((q,i)=>{const s=figAngSpec(f,q.id,S);if(!s)return;h+=`<div class=rowc><div class=fr2><b style="font-size:var(--fs-s);flex:1">${esc(s.lab)}</b><button class=sx type=button aria-label="Tirar" onclick="fgAxDel(${i})">✕</button></div><div class=fr2><input class=fi placeholder="${esc(figFm(s.v))}°" value="${esc(q.txt||'')}" oninput="fgAxT(${i},this.value,this)"><button class="tg ${q.ver?'on':''}" type=button onclick="fgAxK(${i},'ver')">Ver</button><button class="tg ${q.arc?'on':''}" type=button onclick="fgAxK(${i},'arc')">Arco</button></div></div>`});
+  h+=`<div class=fg><button class=tg type=button onclick=fgAxMenu()>+ Ângulo</button></div><small class=f11>Inclui os ângulos formados pelas linhas desenhadas e os ângulos externos (prolongando um lado). Vazio com "Ver" mostra o valor da figura.</small>`;
+  return h}
 function fgCong(i){FG.f.c[i]=((FG.f.c[i]||0)+1)%4;fgCanvas();fgPainel()}
 /* circunferência */
 const fgCop=f=>[[-1,f.c||'O'],...f.pts.map((p,i)=>[i,p.n||'?'])];
@@ -130,9 +194,11 @@ function fgAngSet(i,k,v){FG.f.ang[i][k]=v;fgCanvas()}
 function fgCAng(i,k){const g=FG.f.ang[i];if(k=='arc'){const arc=!g.reto&&(g.arco===true||(g.arco!==false&&g.arco!==0&&!!g.txt));g.arco=!arc;if(g.reto)g.reto=0}else g[k]=g[k]?0:1;fgCanvas();fgPainel()}
 /* plano cartesiano */
 function fgPCart(f){
-  if(FG.aba=='plano')return `<div class=fr2><span class=f1i style="width:46px">x de</span>${fgNum(f.x[0],'fgLim(0,0,this.value)')}<span class=f1i>a</span>${fgNum(f.x[1],'fgLim(0,1,this.value)')}</div><div class=fr2><span class=f1i style="width:46px">y de</span>${fgNum(f.y[0],'fgLim(1,0,this.value)')}<span class=f1i>a</span>${fgNum(f.y[1],'fgLim(1,1,this.value)')}</div>
+  if(FG.aba=='plano')return `<label class=f1>Intervalo visível dos eixos</label><div class=fr2><span class=f1i style="width:46px">x de</span>${fgNum(f.x[0],'fgLim(0,0,this.value)')}<span class=f1i>a</span>${fgNum(f.x[1],'fgLim(0,1,this.value)')}</div><div class=fr2><span class=f1i style="width:46px">y de</span>${fgNum(f.y[0],'fgLim(1,0,this.value)')}<span class=f1i>a</span>${fgNum(f.y[1],'fgLim(1,1,this.value)')}</div>
     <div class=fr2><span class=f1i style="width:46px">passo</span>${fgSel(f.passo,[[1,'1'],[2,'2'],[5,'5'],[10,'10'],[0.5,'0,5']],'fgPasso(+')}</div>
-    <div class=fg><button class="tg ${f.grade?'on':''}" type=button onclick="FG.f.grade=!FG.f.grade;fgCanvas();fgPainel()">Grade</button><button class="tg ${f.nums!==false?'on':''}" type=button onclick="FG.f.nums=FG.f.nums===false;fgCanvas();fgPainel()">Números nos eixos</button></div><small class=f11>O plano vai de −40 a 40 em cada eixo.</small>`;
+    <div class=fg><button class="tg ${f.grade?'on':''}" type=button onclick="FG.f.grade=!FG.f.grade;fgCanvas();fgPainel()">Grade</button><button class="tg ${f.nums!==false?'on':''}" type=button onclick="FG.f.nums=FG.f.nums===false;fgCanvas();fgPainel()">Números nos eixos</button><button class="tg ${f.iso!==false?'on':''}" type=button onclick="FG.f.iso=FG.f.iso===false;fgCanvas();fgPainel()">Mesma escala nos eixos</button></div>
+    <label class=f1 id=fgwl>Largura na prova: ${f.w||90}% da coluna</label><input type=range min=25 max=100 step=5 value="${f.w||90}" oninput="FG.f.w=+this.value;$('#fgwl').textContent='Largura na prova: '+this.value+'% da coluna'">
+    <small class=f11>Cada eixo pode ir de −40 a 40. Desligue "Mesma escala" para esticar o gráfico de uma função (ex.: x de −5 a 5 e y de −2 a 20).</small>`;
   if(FG.aba=='pontos')return f.pts.map((p,i)=>`<div class=fr2><input class="fi fgn" maxlength=2 value="${esc(p.n)}" oninput="FG.f.pts[${i}].n=this.value;fgCanvas()"><span class=f1i>x</span>${fgNum(p.x,`FG.f.pts[${i}].x=fgV(this.value);fgCanvas()`)}<span class=f1i>y</span>${fgNum(p.y,`FG.f.pts[${i}].y=fgV(this.value);fgCanvas()`)}<button class="tg ${p.co?'on':''}" type=button onclick="FG.f.pts[${i}].co=!FG.f.pts[${i}].co;fgCanvas();fgPainel()">(x, y)</button>${fgRem2('pts',i)}</div>`).join('')+(f.pts.length<12?'<button class=tg type=button onclick="fgPtAdd()">+ Ponto</button>':'')+'<small class=f11>"(x, y)" mostra as coordenadas ao lado do nome.</small>';
   if(FG.aba=='ligar')return `<label class=f1>Ordem dos pontos (ex.: A B C D)</label><input class=fi value="${esc(f.liga||'')}" oninput="FG.f.liga=this.value;fgCanvas()"><div class=fg><button class="tg ${f.fecha?'on':''}" type=button onclick="FG.f.fecha=!FG.f.fecha;fgCanvas();fgPainel()">Fechar a figura</button></div><small class=f11>Liga os pontos na ordem escrita. Para um segmento, escreva só dois pontos.</small>`;
   return f.fn.map((g,i)=>{const ok=!g.e||figExpr(g.e);return `<div class=rowc><div class=fr2><span class=f1i>y =</span><input class=fi placeholder="2x + 1" value="${esc(g.e||'')}" oninput="FG.f.fn[${i}].e=this.value;fgCanvas();fgFnOk(${i},this)">${fgRem2('fn',i)}</div><div class=fr2><input class=fi placeholder="rótulo (ex.: y = 2x + 1)" value="${esc(g.txt||'')}" oninput="FG.f.fn[${i}].txt=this.value;fgCanvas()"></div><small class=f11 id=fnok${i}>${ok?'':'Expressão inválida.'}</small></div>`}).join('')+(f.fn.length<4?'<button class=tg type=button onclick="FG.f.fn.push({e:\'\',txt:\'\'});fgPainel()">+ Função</button>':'')+'<small class=f11>Use x, + − * / ^ e parênteses. Exemplos: 2x + 1, x^2 − 4, (x − 1)(x + 2).</small>'}
