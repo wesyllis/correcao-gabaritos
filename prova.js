@@ -30,14 +30,16 @@ function pvVersao(av,tipo,Q){const base=av.q.map(id=>Q[id]).filter(Boolean),L='A
   melhor.iguais=mv;return melhor}
 
 /* ---------- elementos ---------- */
-const pvTx=t=>esc(texVirg(t)).replace(/\n/g,'<br>');
+/* não deixa "(" nem ")" sozinhos na linha ao lado de uma fórmula; afirmativas "( )" ganham recuo */
+const pvTx=t=>{const s=texVirg(t).replace(/\(\$/g,'(\u2060$').replace(/(\$)([.,;:!?)\]])/g,'$1\u2060$2');
+  return s.split('\n').map(l=>/^\s*\(\s*\)/.test(l)?`<div class=pvvf>${esc(l)}</div>`:esc(l)).join('<br>').replace(/<\/div><br>/g,'</div>').replace(/<br><div/g,'<div')};
 /* Formato das alternativas pela largura real (depois do KaTeX): numa linha, 2×2 ou em lista */
 const pvPxCol=PV.col*96/72;
 function pvAltMede(e){const a=e.querySelector('.pva');if(!a||e.dataset.dis)return;a.className='pva mw';e._w=[...a.children].map(x=>x.offsetWidth)}
 function pvAltAplica(e,s){const a=e.querySelector('.pva');if(!a||e.dataset.dis||!e._w)return;const w=e._w.map(x=>x*s),g=16*s,soma=w.reduce((x,y)=>x+y,0)+g*(w.length-1),mx=Math.max(...w);
   a.className='pva '+(w.length==4&&soma<=pvPxCol?'a1':mx<=(pvPxCol-g)/2?'a2':'a3')}
-function pvQEl(v,n){const q=v.q,d=document.createElement('div'),fg=figHtml(q.figura,420);let fw=0;
-  if(fg){const m=fg.match(/ width="(\d+)"/);fw=m?+m[1]*0.72:200}
+function pvQEl(v,n){const q=v.q,d=document.createElement('div'),fg=figHtml(q.figura,420,true);let fw=0,sp=null;try{sp=JSON.parse(q.figura||'null')}catch(e){}
+  if(fg){if(sp&&sp.t=='img')fw=PV.col*Math.min(100,Math.max(20,sp.w||70))/100;else{const m=fg.match(/ width="(\d+)"/);fw=m?+m[1]*0.72:200}}
   const dis=q.tipo=='discursiva',L=dis?(q.itens||[]):v.alts;
   d.className='pvq';if(dis)d.dataset.dis='1';d.innerHTML=`<div class=pve><b>Q.${n}.</b> ${pvTx(q.enunciado)}</div>${fg?`<div class=pvf style="width:calc(${fw.toFixed(1)}pt*var(--s,1));max-width:100%">${fg}</div>`:''}<div class="pva ${dis?'a3':'a2'}">${L.map((a,i)=>`<span><b>${'abcdefghijkl'[i]})</b> ${pvTx(a)}</span>`).join('')}</div>`;return d}
 const pvEsc=()=>S.esc||{};
@@ -45,7 +47,7 @@ function pvHeader(av,p1){const e=pvEsc(),nm=String(e.nome||'').toUpperCase(),log
   const prof=`<span><b>PROFESSOR</b>: ${esc(String(av.professor||e.professor||'').toUpperCase())}</span><span><b>DISCIPLINA</b>: ${esc(String(av.disciplina||e.disciplina||'').toUpperCase())}</span>`,d=document.createElement('div');
   if(!p1){d.className='pvh2';d.innerHTML=`${logo}<div style="flex:1;min-width:0;line-height:1.6"><div style="font-size:10.5pt;font-weight:700">${esc(nm)}</div><div style="display:flex;justify-content:space-between;font-size:9pt">${prof}</div></div>`;return d}
   d.className='pvh1';d.innerHTML=`<div class=pvh1a>${logo}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;height:26pt"><span style="font-size:11.5pt;font-weight:700">${esc(nm)}</span><span class=pvnota>Nota</span></div><div style="display:flex;justify-content:space-between;font-size:9.5pt;margin-top:6pt">${prof}</div></div></div>
-    <div class=pvaluno><span style="flex:1">ALUNO: ________________________________________</span><span>SÉRIE/TURMA: ${av.turma?esc(String(av.turma).toUpperCase()):'__________'}</span></div><div class=pvtit>${esc(pvTitulo(av))}</div>`;return d}
+    <div class=pvaluno><span class=pval>ALUNO:<i class=pvlin></i></span><span class=pvtur>SÉRIE/TURMA:${av.turma?' '+esc(String(av.turma).toUpperCase()):'<i class=pvlin style="width:70pt;flex:none"></i>'}</span></div><div class=pvtit>${esc(pvTitulo(av))}</div>`;return d}
 const pvTitulo=av=>[av.tipoAv||'SIMULADO',String(av.disciplina||pvEsc().disciplina||'').toUpperCase(),av.numero].filter(Boolean).join(' - ').toUpperCase();
 function pvOri(av){const d=document.createElement('div'),L=(av.cfg&&av.cfg.ori)||PV_ORI;d.className='pvo';d.innerHTML=`<div class=pvot>ORIENTAÇÕES:</div><ul>${L.filter(x=>String(x).trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;return d}
 const PV_ORI=['Assinale no gabarito apenas uma alternativa por questão;','Marque a alternativa usando caneta na cor azul ou preta;','Preencha completamente a região de cada alternativa.'];
@@ -58,9 +60,9 @@ function pvEmpacota(H,o){const cap=k=>PV.pt-2*PV.my-(k<2?o.h1:o.h2)-(o.res||0),c
   if(cols.length%2)cols.push({itens:[],usado:0});return{cols,estouro,pags:cols.length/2,cap}}
 function pvPack(H,o){let r=pvEmpacota(H,{...o,res:0});const ult=r.pags-1;
   if(r.cols.some((c,k)=>Math.floor(k/2)==ult&&c.usado>r.cap(k)-24+.01))r=pvEmpacota(H,{...o,res:24});return r}
-async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});
-  const V=pvVersao(av,tipo,Q),folha=av.cfg&&av.cfg.folha!==false,esp=!av.cfg||av.cfg.esp!==false,fixo=av.cfg&&av.cfg.texto=='fixo';
-  const med=document.createElement('div');med.className='pvbox';med.style.cssText=`position:absolute;left:-9999px;top:0;width:${PV.col}pt;visibility:hidden`;document.body.appendChild(med);
+async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});await figImgCarrega(av.q.map(id=>Q[id]&&Q[id].figura));
+  const V=pvVersao(av,tipo,Q),just=!av.cfg||av.cfg.just!==false,folha=av.cfg&&av.cfg.folha!==false,esp=!av.cfg||av.cfg.esp!==false,fixo=av.cfg&&av.cfg.texto=='fixo';
+  const med=document.createElement('div');med.className='pvbox'+(just?' pvj':'');med.style.cssText=`position:absolute;left:-9999px;top:0;width:${PV.col}pt;visibility:hidden`;document.body.appendChild(med);
   const els=V.map((v,i)=>pvQEl(v,i+1));els.forEach(e=>med.appendChild(e));const ori=pvOri(av);med.appendChild(ori);
   const mh=document.createElement('div');mh.className='pvbox';mh.style.cssText=`position:absolute;left:-9999px;top:0;width:${PV.larg}pt;visibility:hidden`;document.body.appendChild(mh);
   const e1=pvHeader(av,true),e2=pvHeader(av,false);mh.appendChild(e1);mh.appendChild(e2);
@@ -74,7 +76,7 @@ async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});
     const ok=tent.filter(t=>!t.r.estouro),pool=ok.length?ok:tent,minP=Math.min(...pool.map(t=>t.r.pags)),esc0=pool.find(t=>t.r.pags==minP);esc=esc0.s;res=esc0.r}
   if(fixo)esc=1;const fin=mede(esc);
   const pgs=[];
-  for(let n=0;n<res.pags;n++){const pg=document.createElement('div');pg.className='pvpg';pg.style.setProperty('--s',esc);
+  for(let n=0;n<res.pags;n++){const pg=document.createElement('div');pg.className='pvpg'+(just?' pvj':'');pg.style.setProperty('--s',esc);
     pg.appendChild(n==0?pvHeader(av,true):pvHeader(av,false));const g=document.createElement('div');g.className='pvcols';
     [0,1].forEach(lado=>{const k=n*2+lado,c=res.cols[k],col=document.createElement('div');col.className='pvcol';
       if(k==0){col.appendChild(pvOri(av));if(folha){const b=document.createElement('div');b.className='pvbl';b.innerHTML=provaBloco();col.appendChild(b)}}

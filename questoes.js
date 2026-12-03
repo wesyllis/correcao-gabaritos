@@ -1,10 +1,10 @@
 /* Questões: editor (objetiva e discursiva), figuras geométricas e prévia "como fica na prova" */
 /* ---------- Editor da questão ---------- */
 const QK=[['x²','$x^{2}$','2'],['a/b','$\\frac{a}{b}$','a'],['√','$\\sqrt{x}$','x'],['π','$\\pi$',''],['°','°',''],['≤','$\\leq$',''],['≥','$\\geq$',''],['≠','$\\neq$','']];
-async function qEd(id){await carrega('figuras');const q=id&&Q.L.find(x=>x.id==id);
+async function qEd(id){await carrega('figuras');const q=id&&Q.L.find(x=>x.id==id);if(q&&q.figura)await figImgCarrega([q.figura]);
   Q.e=q?{...q,alts:[...q.alts],itens:[...(q.itens||[])],figura:q.figura||'',tipo:q.tipo||'objetiva'}:{id:'',tipo:'objetiva',serie:Q.f.s||'8',bncc:'',saeb:'',nivel:'',assunto:'',enunciado:'',alts:['','','',''],correta:'',itens:[''],figura:'',obs:''};
   if(!Q.e.itens.length)Q.e.itens=[''];qEdDes()}
-function qEdDes(){const e=Q.e,d=e.tipo=='discursiva';
+function qEdDes(){document.onpaste=null;const e=Q.e,d=e.tipo=='discursiva';
   h(`${cabec(e.id?'Editar '+esc(e.id):'Nova questão','Banco de questões','qTela()')}
   <div class=qx><div class=qf>
   <div class=fg><button class="tg ${d?'':'on'}" type=button onclick="qTipo('objetiva')">Objetiva</button><button class="tg ${d?'on':''}" type=button onclick="qTipo('discursiva')">Discursiva</button></div>
@@ -61,14 +61,14 @@ async function qSalva(){const e=Q.e;
 
 /* ---------- Figuras: escolha do tipo e editores ---------- */
 let FG={f:null,aba:'lados',grade:true,fundo:null};
-const FG_TIT={poly:'Polígono',circ:'Circunferência',cart:'Plano cartesiano',graf:'Gráfico',tab:'Tabela'};
+const FG_TIT={poly:'Polígono',circ:'Circunferência',cart:'Plano cartesiano',graf:'Gráfico',tab:'Tabela',img:'Imagem'};
 const FG_ABAS={poly:[['forma','Forma'],['lados','Lados'],['angs','Ângulos'],['marcas','Marcas']],circ:[['pts','Pontos'],['segs','Segmentos'],['angs','Ângulos'],['forma','Forma']],cart:[['plano','Plano'],['pontos','Pontos'],['ligar','Ligar'],['funcoes','Funções']],graf:[['tipo','Tipo'],['dados','Dados'],['aspecto','Aspecto']],tab:[['dados','Tabela'],['aspecto','Aspecto']]};
-function fgTipos(){const T=[['polygon','Polígono','Triângulos e quadriláteros','poly'],['circle','Circunferência','Raio, cordas, ângulos','circ'],['cart','Plano cartesiano','Pontos, retas, funções','cart'],['chart-bar','Gráfico','Colunas, linhas, setores','graf'],['table','Tabela','Dados e frequência','tab'],['cube','Sólido','Prismas, pirâmides, cilindro',0]];
-  h(`${cabec('Figura','Escolha o tipo','qEdDes()')}<div class=ig2>${T.map(([i,n,l,k])=>`<button class="tl ${k?'':'off'}" type=button ${k?`onclick="fgNovo('${k}')"`:'disabled'}>${TI2(i,20)}<b>${n}</b><span>${k?l:'Em breve'}</span></button>`).join('')}</div><small class=f11>Imagem pronta (casos pontuais) também entra numa próxima etapa.</small>`,'gab')}
-const TI2=(n,z)=>{const X={polygon:'<path d="M12 3l8 6-3 11H7L4 9z"/>',circle:'<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/>',cart:'<path d="M12 3v18M3 12h18"/><path d="M15 9l3-3"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
+function fgTipos(){const T=[['polygon','Polígono','Triângulos e quadriláteros','poly'],['circle','Circunferência','Raio, cordas, ângulos','circ'],['cart','Plano cartesiano','Pontos, retas, funções','cart'],['chart-bar','Gráfico','Colunas, linhas, setores','graf'],['table','Tabela','Dados e frequência','tab'],['photo','Imagem','Arquivo, foto ou colar','img'],['cube','Sólido','Prismas, pirâmides, cilindro',0]];
+  h(`${cabec('Figura','Escolha o tipo','qEdDes()')}<div class=ig2>${T.map(([i,n,l,k])=>`<button class="tl ${k?'':'off'}" type=button ${k?`onclick="fgNovo('${k}')"`:'disabled'}>${TI2(i,20)}<b>${n}</b><span>${k?l:'Em breve'}</span></button>`).join('')}</div><small class=f11>Use "Imagem" para uma figura pronta (arquivo, foto da tela ou da prova). O editor de figuras desenha no padrão do Syntese.</small>`,'gab')}
+const TI2=(n,z)=>{const X={photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-4 4 3 3-2 6 4"/>',polygon:'<path d="M12 3l8 6-3 11H7L4 9z"/>',circle:'<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/>',cart:'<path d="M12 3v18M3 12h18"/><path d="M15 9l3-3"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
   return X[n]?`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${X[n]}</svg>`:TI(n,z)};
-function fgNovo(t){FG={f:t=='circ'?figNovaCirc():t=='cart'?figNovaCart():t=='graf'?figNovaGraf():t=='tab'?figNovaTab():figNova('Triângulo'),aba:FG_ABAS[t||'poly'][0][0],grade:true,fundo:null};fgDes()}
-function fgAbrir(){let f=null;try{f=JSON.parse(Q.e.figura)}catch(x){}if(!f||!FG_TIT[f.t])return msg('Não consegui abrir esta figura.');FG={f,aba:f.t=='poly'?'lados':FG_ABAS[f.t][0][0],grade:true,fundo:null};fgDes()}
+function fgNovo(t){if(t=='img')return imgNovo();FG={f:t=='circ'?figNovaCirc():t=='cart'?figNovaCart():t=='graf'?figNovaGraf():t=='tab'?figNovaTab():figNova('Triângulo'),aba:FG_ABAS[t||'poly'][0][0],grade:true,fundo:null};fgDes()}
+function fgAbrir(){let f=null;try{f=JSON.parse(Q.e.figura)}catch(x){}if(!f||!FG_TIT[f.t])return msg('Não consegui abrir esta figura.');if(f.t=='img')return imgAbrir(f);FG={f,aba:f.t=='poly'?'lados':FG_ABAS[f.t][0][0],grade:true,fundo:null};fgDes()}
 const fgNomes=f=>f.p.map((p,i)=>(f.n[i]||'?')+(f.n[(i+1)%f.p.length]||'?'));
 function fgDes(){const f=FG.f,t=f.t;
   h(`${cabec('Figura',FG_TIT[t],'qEdDes()')}
@@ -177,3 +177,39 @@ function fgPTab(f){
     <div class=fg>${f.lin.length<15?'<button class=tg type=button onclick="FG.f.lin.push(Array(FG.f.cab.length).fill(\'\'));fgCanvas();fgPainel()">+ Linha</button>':''}${nc<6?'<button class=tg type=button onclick="fgTabCol(-1,1)">+ Coluna</button>':''}</div><small class=f11>Role para o lado se houver muitas colunas.</small>`}
 function fgTabModo(m){const f=FG.f,n=figNovaTab(m);if(m=='freq'&&f.modo!='freq'){f.modo='freq';f.fl=f.fl||n.fl;f.rot=f.rot||n.rot;f.fr=f.fr===undefined?true:f.fr;f.pc=f.pc===undefined?true:f.pc;f.total=f.total===undefined?true:f.total}else f.modo='dados';fgCanvas();fgPainel()}
 function fgTabCol(j,d){const f=FG.f;if(d>0){f.cab.push('');f.lin.forEach(r=>r.push(''))}else{f.cab.splice(j,1);f.lin.forEach(r=>r.splice(j,1))}fgCanvas();fgPainel()}
+
+/* ---------- Imagem externa (arquivo, foto ou colar) ---------- */
+let IM={orig:null,dataUrl:'',id:'',w:70,op:{trim:true,bw:false,rot:0},kb:0};
+function imgNovo(){IM={orig:null,dataUrl:'',id:'',w:70,op:{trim:true,bw:false,rot:0},kb:0};imgDes()}
+function imgAbrir(f){IM={orig:null,dataUrl:FIMG[f.id]||'',id:f.id,w:f.w||70,op:{trim:true,bw:false,rot:0},kb:Math.round((FIMG[f.id]||'').length*.75/1024)};imgDes()}
+function imgDes(){document.onpaste=imgColou;
+  h(`${cabec('Imagem','Arquivo, foto ou colar','qEdDes()')}
+  <div class=fgx><div class=fgc><div class=fr><label class="tg on"><input type=file accept="image/*" hidden onchange="imgArquivo(this)">Escolher arquivo ou foto</label><button class=tg type=button onclick=imgCola()>Colar</button></div>
+  <div class=fgcv id=imv></div><small class=f11>No computador, copie a imagem e use Ctrl+V (ou o botão Colar).</small></div>
+  <div class=fgp><div class=fg id=imo></div><label class=f1 id=iml></label><input type=range min=25 max=100 step=5 value="${IM.w}" oninput="IM.w=+this.value;imgInfo()"><small class=f11 id=imi></small></div></div>
+  <div class=ebt><button type=button onclick=imgUsar()>Usar imagem</button><button class=g type=button onclick=qEdDes()>Cancelar</button></div>`,'gab');
+  $('#app').classList.add('wide');imgMostra()}
+function imgMostra(){const v=$('#imv');if(!v)return;v.innerHTML=IM.dataUrl?`<img src="${IM.dataUrl}" alt="Imagem" style="display:block;max-width:100%;max-height:300px;margin:0 auto">`:'<div style="padding:30px 10px;text-align:center;color:#777;font-size:13px">Escolha um arquivo, tire uma foto ou cole uma imagem.</div>';
+  const o=IM.op,ed=!!IM.orig;$('#imo').innerHTML=ed?`<button class="tg ${o.trim?'on':''}" type=button onclick="IM.op.trim=!IM.op.trim;imgProc()">Cortar margens brancas</button><button class="tg ${o.bw?'on':''}" type=button onclick="IM.op.bw=!IM.op.bw;imgProc()">Preto e branco</button><button class=tg type=button onclick="IM.op.rot=(IM.op.rot+90)%360;imgProc()">Girar 90°</button>`:(IM.id?'<small class=f11>Esta imagem já está guardada. Você pode mudar o tamanho na prova ou escolher outra imagem.</small>':'');
+  imgInfo()}
+function imgInfo(){const l=$('#iml'),i=$('#imi');if(l)l.textContent='Largura na prova: '+IM.w+'% da coluna';if(i)i.textContent=IM.dataUrl?'Tamanho guardado: '+IM.kb+' KB':''}
+function imgCarregaBlob(b){const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{IM.orig=im;IM.id='';IM.op={trim:true,bw:false,rot:0};imgProc();imgMostra()};im.onerror=()=>msg('Não consegui abrir esta imagem.');im.src=u}
+function imgArquivo(i){const f=i.files[0];i.value='';if(f)imgCarregaBlob(f)}
+function imgColou(e){const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type&&x.type.indexOf('image/')==0);if(it){e.preventDefault();imgCarregaBlob(it.getAsFile())}}
+async function imgCola(){try{const L=await navigator.clipboard.read();for(const it of L){const t=it.types.find(x=>x.indexOf('image/')==0);if(t){imgCarregaBlob(await it.getType(t));return}}msg('Não há imagem na área de transferência.')}catch(e){msg('Use Ctrl+V para colar a imagem.')}}
+/* gira, corta as margens brancas, reduz (até 1100 px) e escolhe o menor formato; precisa caber na planilha */
+function imgProc(){const o=IM.orig;if(!o)return;const op=IM.op;let w=o.naturalWidth||o.width,h=o.naturalHeight||o.height;const rot=op.rot%360,sw=rot%180?h:w,sh=rot%180?w:h;
+  let c=document.createElement('canvas');c.width=sw;c.height=sh;let x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sw,sh);x.save();x.translate(sw/2,sh/2);x.rotate(rot*Math.PI/180);x.drawImage(o,-w/2,-h/2);x.restore();
+  if(op.trim){const d=x.getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=0,y1=0;
+    for(let yy=0;yy<sh;yy++)for(let xx=0;xx<sw;xx++){const i=(yy*sw+xx)*4;if(d[i]<240||d[i+1]<240||d[i+2]<240){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
+    if(x1>x0&&y1>y0){const m=Math.round(Math.max(sw,sh)*.01)+4;x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(sw-1,x1+m);y1=Math.min(sh-1,y1+m);const c2=document.createElement('canvas');c2.width=x1-x0+1;c2.height=y1-y0+1;c2.getContext('2d').drawImage(c,x0,y0,c2.width,c2.height,0,0,c2.width,c2.height);c=c2}}
+  let k=Math.min(1,1100/Math.max(c.width,c.height)),melhor='';
+  for(let t=0;t<10;t++){const cw=Math.max(1,Math.round(c.width*k)),ch=Math.max(1,Math.round(c.height*k)),c3=document.createElement('canvas');c3.width=cw;c3.height=ch;const x3=c3.getContext('2d');x3.fillStyle='#fff';x3.fillRect(0,0,cw,ch);x3.drawImage(c,0,0,cw,ch);
+    if(op.bw){const d=x3.getImageData(0,0,cw,ch),p=d.data;for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=Math.max(0,Math.min(255,(g-60)*255/155));p[i]=p[i+1]=p[i+2]=g}x3.putImageData(d,0,0)}
+    melhor='';for(const[tp,q]of[['image/png'],['image/jpeg',.88],['image/jpeg',.72],['image/webp',.82]]){const u=c3.toDataURL(tp,q);if(u.indexOf('data:'+tp)==0&&(!melhor||u.length<melhor.length))melhor=u}
+    if(melhor.length<=250000)break;k*=.8}
+  IM.dataUrl=melhor;IM.kb=Math.round(melhor.length*.75/1024)}
+async function imgUsar(){if(!IM.dataUrl)return msg('Escolha uma imagem primeiro.');let id=IM.id;
+  if(!id){if(IM.dataUrl.length>270000)return msg('Imagem grande demais. Use "Preto e branco" ou uma imagem menor.');
+    try{const j=await api('salvarImagem',{dados:IM.dataUrl},true);id=j.id}catch{return}FIMG[id]=IM.dataUrl}
+  Q.e.figura=JSON.stringify({t:'img',id,w:IM.w});qEdDes()}

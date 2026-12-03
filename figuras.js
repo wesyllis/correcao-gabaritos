@@ -187,4 +187,11 @@ function figInnerGraf(f){const k=f.k,ser=(f.ser&&f.ser.length?f.ser:['Série 1']
 function figInner(f){return f.t=='circ'?figInnerCirc(f):f.t=='cart'?figInnerCart(f):f.t=='tab'?figInnerTab(f):f.t=='graf'?figInnerGraf(f):figInnerPoly(f)}
 function figSvg(f,maxW){const{o,bb}=figInner(f),m=6,x=bb[0]-m,y=bb[1]-m,w=bb[2]-bb[0]+2*m,h=bb[3]-bb[1]+2*m;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${Math.round(w)}" height="${Math.round(h)}" style="max-width:${Math.min(maxW||1e9,Math.round(w))}px;width:100%;height:auto;display:block;background:#fff" role="img" aria-label="Figura">${o}</svg>`}
-function figHtml(f,maxW){if(typeof f=='string'){try{f=JSON.parse(f)}catch(e){return ''}}return f&&['poly','circ','cart','tab','graf'].includes(f.t)?figSvg(f,maxW):''}
+/* ---------- Imagens externas: guardadas na planilha e buscadas sob demanda ---------- */
+const FIMG={};
+async function figImgCarrega(lista){const ids=new Set();(lista||[]).forEach(x=>{try{const s=typeof x=='string'?JSON.parse(x||'null'):x;if(s&&s.t=='img'&&s.id&&!FIMG[s.id])ids.add(s.id)}catch(e){}});
+  await Promise.all([...ids].map(async id=>{try{const j=await api('imagem',{id},0,1);if(j&&j.dados)FIMG[id]=j.dados}catch(e){}}))}
+/* absoluto = true na prova (a largura é controlada por quem chama); no editor a imagem usa a largura escolhida */
+function figHtml(f,maxW,absoluto){if(typeof f=='string'){try{f=JSON.parse(f)}catch(e){return ''}}
+  if(f&&f.t=='img')return FIMG[f.id]?`<img src="${FIMG[f.id]}" alt="Imagem" style="display:block;width:${absoluto?100:(f.w||70)}%;height:auto;background:#fff">`:'<div style="height:60px;background:#eee;color:#888;font:11px sans-serif;display:flex;align-items:center;justify-content:center">imagem não carregada</div>';
+  return f&&['poly','circ','cart','tab','graf'].includes(f.t)?figSvg(f,maxW):''}

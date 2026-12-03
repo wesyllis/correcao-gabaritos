@@ -10,7 +10,7 @@ function avalListaDes(){const L=AV.L.filter(a=>a.status!='arquivada').sort((a,b)
   h(`${cabec('Montar avaliação','Prova a partir do banco de questões','provasTela()')}<div>${L.length?L.map(a=>`<button class=ar type=button data-i="${esc(a.id)}" onclick="avalEd(this.dataset.i)"><span class=c>${esc(a.nome)}</span><span class=e>${avN(a.dados.q||[])} questões</span></button>`).join(''):'<p>Nenhuma avaliação ainda. Toque em Nova avaliação.</p>'}</div><button onclick="avalEd()">Nova avaliação</button><button class=g onclick=provasTela()>Voltar</button>`,'gab')}
 function avalEd(id){const a=id&&AV.L.find(x=>x.id==id);
   AV.e=a?{id:a.id,nome:a.nome,turma:a.turma,d:JSON.parse(JSON.stringify(a.dados))}:{id:'',nome:'',turma:turmaAtiva(),d:{tipoAv:'SIMULADO',numero:'',disciplina:(S.esc&&S.esc.disciplina)||'Matemática',ano:String(new Date().getFullYear()),q:[],cfg:{}}};
-  const c=AV.e.d.cfg=AV.e.d.cfg||{};if(c.folha===undefined)c.folha=true;if(c.esp===undefined)c.esp=true;if(c.fil===undefined)c.fil=true;if(!c.texto)c.texto='auto';if(!c.notaMax)c.notaMax=10;if(!c.seedB)c.seedB=Math.floor(Math.random()*1e6)+1;if(!c.trava)c.trava={};if(!c.ori||!c.ori.length)c.ori=PV_ORI.slice();
+  const c=AV.e.d.cfg=AV.e.d.cfg||{};if(c.folha===undefined)c.folha=true;if(c.just===undefined)c.just=true;if(c.esp===undefined)c.esp=true;if(c.fil===undefined)c.fil=true;if(!c.texto)c.texto='auto';if(!c.notaMax)c.notaMax=10;if(!c.seedB)c.seedB=Math.floor(Math.random()*1e6)+1;if(!c.trava)c.trava={};if(!c.ori||!c.ori.length)c.ori=PV_ORI.slice();
   AV.e.d.q=AV.e.d.q||[];avalEdDes()}
 const avObj=()=>({...AV.e.d,turma:AV.e.turma});
 function avalEdDes(){const e=AV.e,d=e.d,c=d.cfg,T=['',...S.turmas];
@@ -20,7 +20,7 @@ function avalEdDes(){const e=AV.e,d=e.d,c=d.cfg,T=['',...S.turmas];
   <div class=fr2><span class=f1i style="width:60px">Turma</span><select onchange="AV.e.turma=this.value">${T.map(t=>`<option value="${esc(t)}" ${t==e.turma?'selected':''}>${t?esc(t):'Em branco (várias turmas)'}</option>`).join('')}</select></div>
   <div class=fr2><span class=f1i style="width:60px">Disciplina</span><input class=fi value="${esc(d.disciplina)}" oninput="AV.e.d.disciplina=this.value"><span class=f1i>Ano</span><input class=fi style="max-width:84px" value="${esc(d.ano)}" oninput="AV.e.d.ano=this.value"></div>
   <label class=f1>Opções</label><div class=fg>
-    <button class="tg ${c.folha?'on':''}" type=button onclick="avCfg('folha')">Folha de respostas</button><button class="tg ${c.esp?'on':''}" type=button onclick="avCfg('esp')">Espaço para cálculos</button><button class="tg ${c.fil?'on':''}" type=button onclick="avCfg('fil')">Filetes</button></div>
+    <button class="tg ${c.folha?'on':''}" type=button onclick="avCfg('folha')">Folha de respostas</button><button class="tg ${c.esp?'on':''}" type=button onclick="avCfg('esp')">Espaço para cálculos</button><button class="tg ${c.fil?'on':''}" type=button onclick="avCfg('fil')">Filetes</button><button class="tg ${c.just!==false?'on':''}" type=button onclick="avCfg('just')">Texto justificado</button></div>
   <div class=fg><button class="tg ${c.texto=='auto'?'on':''}" type=button onclick="avTexto('auto')">Texto automático</button><button class="tg ${c.texto=='fixo'?'on':''}" type=button onclick="avTexto('fixo')">Texto fixo (100%)</button></div>
   <div class=fr2><span class=f1i style="flex:none">Nota máxima</span><input class="fi fgnum" type=number step=any value="${c.notaMax}" oninput="AV.e.d.cfg.notaMax=+this.value||10"></div>
   <label class=f1>Orientações (uma por linha)</label><textarea rows=4 oninput="AV.e.d.cfg.ori=this.value.split('\\n')">${esc(c.ori.join('\n'))}</textarea>
@@ -28,7 +28,7 @@ function avalEdDes(){const e=AV.e,d=e.d,c=d.cfg,T=['',...S.turmas];
   <div class="ebt qbt"><button type=button onclick="avalPrev('A')">Pré-visualizar</button><button class=g type=button onclick=avalSalva()>Salvar</button></div>${e.id?`<div class=fg><button class=tg type=button onclick="avalArq()">Arquivar esta avaliação</button></div>`:''}`,'gab');
   $('#app').classList.add('wide');avalQs();melhoraSel()}
 const AV_ORI2=['Leia com atenção cada questão antes de responder;','Utilize caneta azul ou preta;','Apresente os cálculos nos espaços indicados.'];
-function avCfg(k){const c=AV.e.d.cfg;c[k]=!c[k];if(k=='folha'){const j=JSON.stringify(c.ori);if(!c.folha&&j==JSON.stringify(PV_ORI))c.ori=AV_ORI2.slice();else if(c.folha&&j==JSON.stringify(AV_ORI2))c.ori=PV_ORI.slice()}avalEdDes()}
+function avCfg(k){const c=AV.e.d.cfg;c[k]=k=='just'?c.just===false:!c[k];if(k=='folha'){const j=JSON.stringify(c.ori);if(!c.folha&&j==JSON.stringify(PV_ORI))c.ori=AV_ORI2.slice();else if(c.folha&&j==JSON.stringify(AV_ORI2))c.ori=PV_ORI.slice()}avalEdDes()}
 function avTexto(v){AV.e.d.cfg.texto=v;avalEdDes()}
 function avalQs(){const d=AV.e.d,p=$('#avq');if(!p)return;const ids=d.q.filter(x=>AV.Q[x]),obj=ids.filter(x=>AV.Q[x].tipo!='discursiva').length;
   $('#avh').textContent=`Questões (${ids.length})`;
