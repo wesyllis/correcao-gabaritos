@@ -254,7 +254,7 @@ function figInnerGraf(f){const k=f.k,ser=(f.ser&&f.ser.length?f.ser:['Série 1']
   if(k=='hist'){for(let i=0;i<=n;i++)o+=T(L+i*cwid,top+ph+13,figFmt((+f.ini||0)+i*(+f.amp||1),2),10.5)}
   if(f.ex)o+=T(L+pw/2,H-9,f.ex,11.5,400);if(f.ey)o+=T(12,top+ph/2,f.ey,11.5,400,'middle',-90);
   return{o,bb}}
-function figInner(f){return f.t=='circ'?figInnerCirc(f):f.t=='cart'?figInnerCart(f):f.t=='tab'?figInnerTab(f):f.t=='graf'?figInnerGraf(f):figInnerPoly(f)}
+function figInner(f){return f.t=='sol'?figInnerSol(f):f.t=='ret'?figInnerRet(f):f.t=='circ'?figInnerCirc(f):f.t=='cart'?figInnerCart(f):f.t=='tab'?figInnerTab(f):f.t=='graf'?figInnerGraf(f):figInnerPoly(f)}
 function figSvg(f,maxW){const{o,bb}=figInner(f),m=6,x=bb[0]-m,y=bb[1]-m,w=bb[2]-bb[0]+2*m,h=bb[3]-bb[1]+2*m;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${Math.round(w)}" height="${Math.round(h)}" style="max-width:${Math.min(maxW||1e9,Math.round(w))}px;width:100%;height:auto;display:block;background:#fff" role="img" aria-label="Figura">${o}</svg>`}
 /* ---------- Imagens externas: guardadas na planilha e buscadas sob demanda ---------- */
@@ -264,4 +264,77 @@ async function figImgCarrega(lista){const ids=new Set();(lista||[]).forEach(x=>{
 /* absoluto = true na prova (a largura é controlada por quem chama); no editor a imagem usa a largura escolhida */
 function figHtml(f,maxW,absoluto){if(typeof f=='string'){try{f=JSON.parse(f)}catch(e){return ''}}
   if(f&&f.t=='img')return FIMG[f.id]?`<img src="${FIMG[f.id]}" alt="Imagem" style="display:block;width:${absoluto?100:(f.w||70)}%;height:auto;background:#fff">`:'<div style="height:60px;background:#eee;color:#888;font:11px sans-serif;display:flex;align-items:center;justify-content:center">imagem não carregada</div>';
-  return f&&['poly','circ','cart','tab','graf'].includes(f.t)?figSvg(f,maxW):''}
+  return f&&['poly','circ','cart','tab','graf','sol','ret'].includes(f.t)?figSvg(f,maxW):''}
+
+/* ---------- Sólidos (perspectiva simples, medidas digitadas) ---------- */
+const FG_SOL={'Paralelepípedo':[['a','Largura',6],['b','Profundidade',4],['c','Altura',3]],'Prisma triangular':[['a','Cateto da base',4],['c','Outro cateto',3],['b','Altura do prisma',6]],'Pirâmide quadrangular':[['a','Lado da base',5],['h','Altura',6]],'Cilindro':[['r','Raio',3],['h','Altura',6]],'Cone':[['r','Raio',3],['h','Altura',6]],'Esfera':[['r','Raio',4]]};
+const FG_SOLL={'Paralelepípedo':[['a','Largura'],['b','Profundidade'],['c','Altura']],'Prisma triangular':[['a','Cateto da base'],['c','Outro cateto'],['b','Altura do prisma']],'Pirâmide quadrangular':[['a','Lado da base'],['h','Altura']],'Cilindro':[['r','Raio'],['h','Altura']],'Cone':[['r','Raio'],['h','Altura'],['g','Geratriz']],'Esfera':[['r','Raio']]};
+function figNovaSol(m){m=FG_SOL[m]?m:'Paralelepípedo';const v={},lb={};FG_SOL[m].forEach(p=>v[p[0]]=p[2]);FG_SOLL[m].forEach(l=>lb[l[0]]={ver:true,txt:''});return{t:'sol',m,v,un:'cm',oc:true,w:80,lb}}
+function figSolAuto(f){const un=f.un===undefined?'cm':f.un,o={};Object.keys(f.v).forEach(k=>o[k]=figFm(f.v[k])+(un?' '+un:''));if(f.m=='Cone')o.g=figFm(Math.hypot(f.v.r,f.v.h))+(un?' '+un:'');return o}
+function figSolBuild(m,v){const P=[],A=[],L={};let bb,o;const ln=(a,b,h)=>P.push({a,b,h});
+  if(m=='Paralelepípedo'||m=='Prisma triangular'){const a=v.a,b=v.b,c=v.c;o=[.45*b,.3*b];
+    if(m=='Paralelepípedo'){const F=[[0,0],[a,0],[a,c],[0,c]],B=F.map(p=>[p[0]+o[0],p[1]+o[1]]);
+      for(let i=0;i<4;i++)ln(F[i],F[(i+1)%4]);ln(F[1],B[1]);ln(F[2],B[2]);ln(F[3],B[3]);ln(B[2],B[3]);ln(B[1],B[2]);ln(F[0],B[0],1);ln(B[0],B[1],1);ln(B[0],B[3],1);bb=[0,0,a+o[0],c+o[1]]}
+    else{const F=[[0,0],[a,0],[0,c]],B=F.map(p=>[p[0]+o[0],p[1]+o[1]]);
+      for(let j=0;j<3;j++)ln(F[j],F[(j+1)%3]);ln(F[1],B[1]);ln(F[2],B[2]);ln(B[1],B[2]);ln(F[0],B[0],1);ln(B[0],B[1],1);ln(B[0],B[2],1);bb=[0,0,a+o[0],c+o[1]]}
+    L.a={p:[a/2,0],d:[0,-1]};L.c={p:[0,c/2],d:[-1,0]};L.b={p:[a+o[0]/2,o[1]/2],d:[1,-.2]}}
+  if(m=='Pirâmide quadrangular'){const a=v.a,h=v.h;o=[.45*a,.3*a];const F=[[0,0],[a,0]],B=[[o[0],o[1]],[a+o[0],o[1]]],ct=[a/2+o[0]/2,o[1]/2],ap=[ct[0],ct[1]+h];
+    ln(F[0],F[1]);ln(F[1],B[1]);ln(F[0],B[0],1);ln(B[0],B[1],1);ln(ap,F[0]);ln(ap,F[1]);ln(ap,B[1]);ln(ap,B[0],1);
+    L.a={p:[a/2,0],d:[0,-1]};L.h={p:[ct[0],ct[1]+h*.55],d:[-1,0],dash:[ct,ap]};bb=[0,0,a+o[0],ct[1]+h]}
+  if(m=='Cilindro'||m=='Cone'){const r=v.r,h=v.h,ry=.3*r;A.push({c:[0,0],rx:r,ry,part:'f'});A.push({c:[0,0],rx:r,ry,part:'b',h:1});
+    if(m=='Cilindro'){A.push({c:[0,h],rx:r,ry,part:'full'});ln([-r,0],[-r,h]);ln([r,0],[r,h]);L.r={p:[r/2,h],d:[0,.7],dash:[[0,h],[r,h]]};L.h={p:[0,h/2],d:[1,0],dash:[[0,0],[0,h]]};bb=[-r,-ry,r,h+ry]}
+    else{ln([-r,0],[0,h]);ln([r,0],[0,h]);L.r={p:[r/2,0],d:[0,-1],dash:[[0,0],[r,0]]};L.h={p:[0,h/2],d:[-1,0],dash:[[0,0],[0,h]]};L.g={p:[r/2,h/2],d:[1,.35]};bb=[-r,-ry,r,h]}}
+  if(m=='Esfera'){const r=v.r,ry=.3*r;A.push({c:[0,0],rx:r,ry:r,part:'full'});A.push({c:[0,0],rx:r,ry,part:'f'});A.push({c:[0,0],rx:r,ry,part:'b',h:1});L.r={p:[r/2,0],d:[0,1],dash:[[0,0],[r,0]]};bb=[-r,-r,r,r]}
+  return{P,A,L,bb}}
+function figInnerSol(f){const g=figSolBuild(f.m,f.v),b0=g.bb,w=(b0[2]-b0[0])||1,h=(b0[3]-b0[1])||1,s=Math.min(290/w,215/h),ox=240-(b0[0]+b0[2])/2*s,oy=160+(b0[1]+b0[3])/2*s,X=x=>ox+x*s,Y=y=>oy-y*s,oc=f.oc!==false,bb=[1e9,1e9,-1e9,-1e9];let o='';
+  g.P.forEach(q=>{if(q.h&&!oc)return;o+=`<line x1="${figN(X(q.a[0]))}" y1="${figN(Y(q.a[1]))}" x2="${figN(X(q.b[0]))}" y2="${figN(Y(q.b[1]))}" stroke="#111" stroke-width="1.6"${q.h?' stroke-dasharray="5 4"':''}/>`;figExt(bb,X(q.a[0]),Y(q.a[1]),1,1);figExt(bb,X(q.b[0]),Y(q.b[1]),1,1)});
+  g.A.forEach(e=>{if(e.h&&!oc)return;const rx=e.rx*s,ry=e.ry*s,x0=X(e.c[0])-rx,x1=X(e.c[0])+rx,yy=Y(e.c[1]);let d;
+    if(e.part=='full')d=`M${figN(x0)} ${figN(yy)}A${figN(rx)} ${figN(ry)} 0 1 0 ${figN(x1)} ${figN(yy)}A${figN(rx)} ${figN(ry)} 0 1 0 ${figN(x0)} ${figN(yy)}`;
+    else d=`M${figN(x0)} ${figN(yy)}A${figN(rx)} ${figN(ry)} 0 0 ${e.part=='f'?0:1} ${figN(x1)} ${figN(yy)}`;
+    o+=`<path d="${d}" fill="none" stroke="#111" stroke-width="1.6"${e.h?' stroke-dasharray="5 4"':''}/>`;figExt(bb,X(e.c[0]),yy,rx,ry)});
+  const au=figSolAuto(f);
+  Object.keys(g.L).forEach(k=>{const lb=f.lb&&f.lb[k];if(!lb||!lb.ver)return;const l=g.L[k];
+    if(l.dash){o+=`<line x1="${figN(X(l.dash[0][0]))}" y1="${figN(Y(l.dash[0][1]))}" x2="${figN(X(l.dash[1][0]))}" y2="${figN(Y(l.dash[1][1]))}" stroke="#111" stroke-width="1.2" stroke-dasharray="4 3"/>`}
+    const t=lb.txt||au[k]||'';o+=figTxt(bb,X(l.p[0])+l.d[0]*(10+String(t).length*3.4),Y(l.p[1])-l.d[1]*13,t,12.5,400)});
+  if(f.m=='Esfera'||f.m=='Cone'){o+=`<circle cx="${figN(X(0))}" cy="${figN(Y(0))}" r="2.8" fill="#111"/>`}
+  return{o,bb}}
+
+/* ---------- Retas: paralelas cortadas por transversais e pontos sobre uma reta ---------- */
+const FG_LET='ABCDEFGHIJ';
+function figNovaRet(k){return k=='pts'?{t:'ret',k:'pts',n:4,ds:[3,2,4,2],th:0,nm:[],sg:{},tot:true,tt:'',rn:'r',un:'cm',w:90}:{t:'ret',k:'par',np:3,nt:2,th:0,fa:[65,75],ds:[2,3,2],nm:[],rn:[],rt:[],sg:{},an:[{i:1,q:1,txt:''}],un:'cm',w:90}}
+function figRetGeo(f){const n=f.np||3,m=f.nt||1,th=+f.th||0,fa=f.fa||[65,75],ds=f.ds||[2,3,2],y=[0];
+  for(let i=1;i<n;i++)y.push(y[i-1]+Math.max(.3,+ds[i-1]||1));
+  const tr=[];for(let j=0;j<m;j++){const x0=j*4.5,ang=Math.max(5,Math.min(175,+fa[j]||65)),t=Math.tan(ang*Math.PI/180);tr.push({f:ang,pts:y.map(yy=>[x0+yy/t,yy])})}
+  const xs=[];tr.forEach(t=>t.pts.forEach(p=>xs.push(p[0])));const X0=Math.min(...xs)-1.6,X1=Math.max(...xs)+1.6,Y1=y[n-1],ext=.8,r=th*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),cx=(X0+X1)/2,cy=Y1/2,R=p=>{const x=p[0]-cx,yy=p[1]-cy;return[x*cs-yy*sn,x*sn+yy*cs]};
+  const pr=y.map(yy=>[R([X0,yy]),R([X1,yy])]),trl=tr.map(t=>{const u=[Math.cos(t.f*Math.PI/180),Math.sin(t.f*Math.PI/180)],a=t.pts[0],b=t.pts[n-1];return{a:R([a[0]-u[0]*ext,a[1]-u[1]*ext]),b:R([b[0]+u[0]*ext,b[1]+u[1]*ext]),pts:t.pts.map(R),f:t.f}});
+  const pool=[];pr.forEach(p=>pool.push(p[0],p[1]));trl.forEach(t=>pool.push(t.a,t.b));
+  const bx=pool.map(p=>p[0]),by=pool.map(p=>p[1]),a0=Math.min(...bx),a1=Math.max(...bx),b0=Math.min(...by),b1=Math.max(...by),s=Math.min(330/((a1-a0)||1),215/((b1-b0)||1)),ox=240-(a0+a1)/2*s,oy=160+(b0+b1)/2*s,S=p=>[ox+p[0]*s,oy-p[1]*s];
+  return{n,m,th,s,pr:pr.map(p=>[S(p[0]),S(p[1])]),tr:trl.map(t=>({a:S(t.a),b:S(t.b),pts:t.pts.map(S),f:t.f}))}}
+const figRetNm=(f,i)=>f.nm&&f.nm[i]!==undefined?f.nm[i]:FG_LET[i];
+/* medidas automáticas dos segmentos (chave 'j.i' nas paralelas, 'i' nos pontos) */
+function figRetAuto(f){const un=f.un===undefined?'cm':f.un,o={},u=un?' '+un:'';
+  if(f.k=='pts'){for(let i=0;i<f.n-1;i++)o[i]=figFm(f.ds[i]||1)+u;o.tot=figFm(f.ds.slice(0,f.n-1).reduce((s,x)=>s+(+x||0),0))+u;return o}
+  const g=figRetGeo(f);g.tr.forEach((t,j)=>{for(let i=0;i<g.n-1;i++)o[j+'.'+i]=figFm(Math.hypot(t.pts[i][0]-t.pts[i+1][0],t.pts[i][1]-t.pts[i+1][1])/g.s)+u});return o}
+function figInnerRet(f){const bb=[1e9,1e9,-1e9,-1e9];let o='';const un=f.un===undefined?'cm':f.un,au=figRetAuto(f);
+  const ln=(a,b,w,da)=>{o+=`<line x1="${figN(a[0])}" y1="${figN(a[1])}" x2="${figN(b[0])}" y2="${figN(b[1])}" stroke="#111" stroke-width="${w||1.6}"${da?` stroke-dasharray="${da}"`:''}/>`;figExt(bb,a[0],a[1],1,1);figExt(bb,b[0],b[1],1,1)};
+  const ar=(tip,from)=>{const dx=tip[0]-from[0],dy=tip[1]-from[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,s=7;o+=`<path d="M${figN(tip[0])} ${figN(tip[1])}L${figN(tip[0]-ux*s-uy*3.5)} ${figN(tip[1]-uy*s+ux*3.5)}L${figN(tip[0]-ux*s+uy*3.5)} ${figN(tip[1]-uy*s-ux*3.5)}Z" fill="#111"/>`};
+  const dot=p=>{o+=`<circle cx="${figN(p[0])}" cy="${figN(p[1])}" r="3" fill="#111"/>`;figExt(bb,p[0],p[1],3,3)};
+  const T=(x,y,t,z,w)=>{o+=figTxt(bb,x,y,t,z||12.5,w||400)},ang=a=>[Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180)];
+  if(f.k=='pts'){const n=f.n||4,ds=[],x=[0];for(let i=0;i<n-1;i++){ds.push(+f.ds[i]||1);x.push(x[i]+ds[i])}
+    const th=(+f.th||0)*Math.PI/180,L=x[n-1],pad=1.2,s=Math.min(70,330/(L+2*pad)/Math.max(Math.cos(th),.2),215/Math.max(Math.abs(Math.sin(th))*(L+2*pad),1)),P=u=>{const xx=(u-L/2)*s;return[240+xx*Math.cos(th),160-xx*Math.sin(th)]};
+    const a=P(-pad),b=P(L+pad),nx=-Math.sin(th),ny=-Math.cos(th);ln(a,b);ar(b,a);ar(a,b);T(b[0],b[1]-16,f.rn===undefined?'r':f.rn,13,600);
+    for(let i=0;i<n;i++){const p=P(x[i]);dot(p);T(p[0],p[1]+16,figRetNm(f,i),14,600)}
+    for(let i=0;i<n-1;i++){const q=(f.sg||{})[i]||{},ver=q.ver===undefined?true:q.ver;if(!ver)continue;const p=P(x[i]),r=P(x[i+1]);T((p[0]+r[0])/2+nx*18,(p[1]+r[1])/2+ny*18,q.txt||au[i],12.5,400)}
+    if(f.tot){const p=P(0),q=P(L),off=34,tp=[p[0]-nx*off,p[1]-ny*off],tq=[q[0]-nx*off,q[1]-ny*off];ln(tp,tq,1.2);ln([tp[0]+nx*5,tp[1]+ny*5],[tp[0]-nx*5,tp[1]-ny*5],1.2);ln([tq[0]+nx*5,tq[1]+ny*5],[tq[0]-nx*5,tq[1]-ny*5],1.2);T((tp[0]+tq[0])/2-nx*14,(tp[1]+tq[1])/2-ny*14,f.tt||au.tot,12.5,400)}
+    return{o,bb}}
+  const g=figRetGeo(f),n=g.n;
+  g.pr.forEach((p,i)=>{ln(p[0],p[1]);ar(p[1],p[0]);ar(p[0],p[1]);T(p[1][0],p[1][1]-14,f.rn&&f.rn[i]!==undefined?f.rn[i]:'rstu'[i],13,600)});
+  g.tr.forEach((t,j)=>{ln(t.a,t.b);ar(t.b,t.a);ar(t.a,t.b);const dx=t.b[0]-t.a[0],dy=t.b[1]-t.a[1],l=Math.hypot(dx,dy)||1;T(t.b[0]+dx/l*12,t.b[1]+dy/l*12,f.rt&&f.rt[j]!==undefined?f.rt[j]:'mn'[j],13,600);
+    t.pts.forEach((p,i)=>{dot(p);T(p[0]+(j==0?-15:15),p[1]+(j==0?-13:13),figRetNm(f,j*n+i),14,600)})});
+  g.tr.forEach((t,j)=>{for(let i=0;i<n-1;i++){const k=j+'.'+i,q=(f.sg||{})[k]||{},ver=q.ver===undefined?j==0:q.ver;if(!ver)continue;const a=t.pts[i],b=t.pts[i+1],txt=q.txt||au[k],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;let nx=dy/l,ny=-dx/l;if(j==0){nx=-nx;ny=-ny}T(mx+nx*(14+String(txt).length*2.2),my+ny*14,txt,12.5,400)}});
+  const t0=g.tr[0],fa=t0.f,bt=g.th;
+  (f.an||[]).forEach(a=>{if(a.i>=n)return;const P=t0.pts[a.i];let a1,a2,v;
+    if(a.q==1){a1=bt;a2=fa+bt;v=fa}else if(a.q==2){a1=fa+bt;a2=bt+180;v=180-fa}else if(a.q==3){a1=bt+180;a2=fa+bt+180;v=fa}else{a1=fa+bt+180;a2=bt+360;v=180-fa}
+    const u1=ang(a1),u2=ang(a2),r=20;o+=`<path d="M${figN(P[0]+u1[0]*r)} ${figN(P[1]+u1[1]*r)}A${r} ${r} 0 0 ${(u1[0]*u2[1]-u1[1]*u2[0])>0?1:0} ${figN(P[0]+u2[0]*r)} ${figN(P[1]+u2[1]*r)}" fill="none" stroke="#111" stroke-width="1.3"/>`;
+    const bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.hypot(bx,by)||1,d=r+10+(v<40?(40-v)*.6:0);T(P[0]+bx/bl*d,P[1]+by/bl*d,a.txt||figFm(v)+'°',12.5,400)});
+  return{o,bb}}

@@ -61,20 +61,20 @@ async function qSalva(){const e=Q.e;
 
 /* ---------- Figuras: escolha do tipo e editores ---------- */
 let FG={f:null,aba:'lados',grade:true,fundo:null};
-const FG_TIT={poly:'Polígono',circ:'Circunferência',cart:'Plano cartesiano',graf:'Gráfico',tab:'Tabela',img:'Imagem'};
-const FG_ABAS={poly:[['forma','Forma'],['lados','Lados'],['angs','Ângulos'],['linhas','Linhas'],['marcas','Marcas']],circ:[['pts','Pontos'],['segs','Segmentos'],['angs','Ângulos'],['forma','Forma']],cart:[['plano','Plano'],['pontos','Pontos'],['ligar','Ligar'],['funcoes','Funções']],graf:[['tipo','Tipo'],['dados','Dados'],['aspecto','Aspecto']],tab:[['dados','Tabela'],['aspecto','Aspecto']]};
-function fgTipos(){const T=[['polygon','Polígono','Triângulos e quadriláteros','poly'],['circle','Circunferência','Raio, cordas, ângulos','circ'],['cart','Plano cartesiano','Pontos, retas, funções','cart'],['chart-bar','Gráfico','Colunas, linhas, setores','graf'],['table','Tabela','Dados e frequência','tab'],['photo','Imagem','Arquivo, foto ou colar','img'],['cube','Sólido','Prismas, pirâmides, cilindro',0]];
+const FG_TIT={poly:'Polígono',circ:'Circunferência',cart:'Plano cartesiano',graf:'Gráfico',tab:'Tabela',img:'Imagem',sol:'Sólido',ret:'Retas'};
+const FG_ABAS={sol:[['forma','Medidas'],['rot','Rótulos'],['asp','Aspecto']],ret:[['forma','Forma'],['nomes','Nomes'],['segs','Segmentos'],['angs','Ângulos']],retp:[['forma','Forma'],['nomes','Nomes'],['segs','Segmentos']],poly:[['forma','Forma'],['lados','Lados'],['angs','Ângulos'],['linhas','Linhas'],['marcas','Marcas']],circ:[['pts','Pontos'],['segs','Segmentos'],['angs','Ângulos'],['forma','Forma']],cart:[['plano','Plano'],['pontos','Pontos'],['ligar','Ligar'],['funcoes','Funções']],graf:[['tipo','Tipo'],['dados','Dados'],['aspecto','Aspecto']],tab:[['dados','Tabela'],['aspecto','Aspecto']]};
+function fgTipos(){const T=[['polygon','Polígono','Triângulos e quadriláteros','poly'],['circle','Circunferência','Raio, cordas, ângulos','circ'],['cart','Plano cartesiano','Pontos, retas, funções','cart'],['chart-bar','Gráfico','Colunas, linhas, setores','graf'],['table','Tabela','Dados e frequência','tab'],['photo','Imagem','Arquivo, foto ou colar','img'],['cube','Sólido','Prismas, pirâmides, cilindro','sol'],['ruler','Retas','Paralelas, transversais, pontos','ret']];
   h(`${cabec('Figura','Escolha o tipo','qEdDes()')}<div class=ig2>${T.map(([i,n,l,k])=>`<button class="tl ${k?'':'off'}" type=button ${k?`onclick="fgNovo('${k}')"`:'disabled'}>${TI2(i,20)}<b>${n}</b><span>${k?l:'Em breve'}</span></button>`).join('')}</div><small class=f11>Use "Imagem" para uma figura pronta (arquivo, foto da tela ou da prova). O editor de figuras desenha no padrão do Syntese.</small>`,'gab')}
-const TI2=(n,z)=>{const X={photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-4 4 3 3-2 6 4"/>',polygon:'<path d="M12 3l8 6-3 11H7L4 9z"/>',circle:'<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/>',cart:'<path d="M12 3v18M3 12h18"/><path d="M15 9l3-3"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>'};
+const TI2=(n,z)=>{const X={photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-4 4 3 3-2 6 4"/>',polygon:'<path d="M12 3l8 6-3 11H7L4 9z"/>',circle:'<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/>',cart:'<path d="M12 3v18M3 12h18"/><path d="M15 9l3-3"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',ruler:'<path d="M4 8h16M4 16h16M9 4L7 20M17 4l-2 16"/>'};
   return X[n]?`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${X[n]}</svg>`:TI(n,z)};
-function fgNovo(t){if(t=='img')return imgNovo();FG={f:t=='circ'?figNovaCirc():t=='cart'?figNovaCart():t=='graf'?figNovaGraf():t=='tab'?figNovaTab():figNova('Triângulo'),aba:FG_ABAS[t||'poly'][0][0],grade:true,fundo:null};fgDes()}
-function fgAbrir(){let f=null;try{f=JSON.parse(Q.e.figura)}catch(x){}if(!f||!FG_TIT[f.t])return msg('Não consegui abrir esta figura.');if(f.t=='img')return imgAbrir(f);FG={f,aba:f.t=='poly'?'lados':FG_ABAS[f.t][0][0],grade:true,fundo:null};fgDes()}
+function fgNovo(t){if(t=='img')return imgNovo();FG={f:t=='circ'?figNovaCirc():t=='cart'?figNovaCart():t=='graf'?figNovaGraf():t=='tab'?figNovaTab():t=='sol'?figNovaSol('Paralelepípedo'):t=='ret'?figNovaRet('par'):figNova('Triângulo'),aba:'',grade:true,fundo:null};FG.aba=fgAbas(FG.f)[0][0];fgDes()}
+function fgAbrir(){let f=null;try{f=JSON.parse(Q.e.figura)}catch(x){}if(!f||!FG_TIT[f.t])return msg('Não consegui abrir esta figura.');if(f.t=='img')return imgAbrir(f);FG={f,aba:f.t=='poly'?'lados':fgAbas(f)[0][0],grade:true,fundo:null};fgDes()}
 const fgNomes=f=>f.p.map((p,i)=>(f.n[i]||'?')+(f.n[(i+1)%f.p.length]||'?'));
 function fgDes(){const f=FG.f,t=f.t;
   h(`${cabec('Figura',FG_TIT[t],'qEdDes()')}
-  <div class=fgx><div class=fgc><div class=fr>${t=='poly'?`<span class=f1i>Modelo</span><button class="tg on" type=button onclick=fgModelo()>${esc(f.m)}</button>`:''}${t=='graf'||t=='tab'?'':`<label class=tg style="margin-left:auto"><input type=file accept="image/*" hidden onchange="fgFundo(this)">${FG.fundo?'Trocar decalque':'Decalcar imagem'}</label>${FG.fundo?'<button class=tg type=button onclick="FG.fundo=null;fgCanvas()">Tirar decalque</button>':''}`}</div>
-  <div class=fgcv>${t=='graf'||t=='tab'?'<div id=fgv></div>':'<svg id=fgs viewBox="-12 -8 354 186"></svg>'}</div><small class=f11>${t=='graf'||t=='tab'?'A figura é atualizada conforme você edita.':t=='cart'?'Arraste os pontos verdes: eles encaixam nas posições inteiras.':t=='circ'?'Arraste os pontos verdes ao longo da circunferência.':f.g?'Digite as medidas na aba Forma; a figura se desenha sozinha.':'Arraste os pontos verdes para moldar a figura.'}</small></div>
-  <div class=fgp><div class=fg id=fgtabs>${FG_ABAS[t].map(([k,x])=>`<button class="tg ${FG.aba==k?'on':''}" type=button onclick="FG.aba='${k}';fgPainel()">${x}</button>`).join('')}</div><div id=fgpn></div></div></div>
+  <div class=fgx><div class=fgc><div class=fr>${t=='poly'?`<span class=f1i>Modelo</span><button class="tg on" type=button onclick=fgModelo()>${esc(f.m)}</button>`:''}${t=='sol'?`<span class=f1i>Sólido</span><button class="tg on" type=button onclick=fgModeloSol()>${esc(f.m)}</button>`:t=='ret'?`<span class=f1i>Tipo</span><button class="tg on" type=button onclick=fgTipoRet()>${f.k=='pts'?'Pontos sobre uma reta':'Paralelas e transversais'}</button>`:''}${t=='graf'||t=='tab'||t=='sol'||t=='ret'?'':`<label class=tg style="margin-left:auto"><input type=file accept="image/*" hidden onchange="fgFundo(this)">${FG.fundo?'Trocar decalque':'Decalcar imagem'}</label>${FG.fundo?'<button class=tg type=button onclick="FG.fundo=null;fgCanvas()">Tirar decalque</button>':''}`}</div>
+  <div class=fgcv>${t=='graf'||t=='tab'?'<div id=fgv></div>':'<svg id=fgs viewBox="-12 -8 354 186"></svg>'}</div><small class=f11>${t=='graf'||t=='tab'?'A figura é atualizada conforme você edita.':t=='sol'||t=='ret'?'Digite as medidas: a figura se desenha sozinha.':t=='cart'?'Arraste os pontos verdes: eles encaixam nas posições inteiras.':t=='circ'?'Arraste os pontos verdes ao longo da circunferência.':f.g?'Digite as medidas na aba Forma; a figura se desenha sozinha.':'Arraste os pontos verdes para moldar a figura.'}</small></div>
+  <div class=fgp><div class=fg id=fgtabs>${fgAbas(f).map(([k,x])=>`<button class="tg ${FG.aba==k?'on':''}" type=button onclick="FG.aba='${k}';fgPainel()">${x}</button>`).join('')}</div><div id=fgpn></div></div></div>
   <div class=ebt><button type=button onclick=fgUsar()>Usar figura</button><button class=g type=button onclick=qEdDes()>Cancelar</button></div>`,'gab');
   $('#app').classList.add('wide');fgCanvas();fgPainel();fgBind()}
 /* geometria do plano na área de edição */
@@ -82,6 +82,7 @@ const fgCartEsc=f=>figCartEsc(f);
 function fgCanvas(){const f=FG.f;if(f.t=='graf'||f.t=='tab'){const v=$('#fgv');if(v)v.innerHTML=figSvg(f,420);return}const s=$('#fgs');if(!s)return;let o,h='';
   const fundo=FG.fundo?`<image href="${FG.fundo}" x="0" y="0" width="330" height="170" opacity=".35" preserveAspectRatio="xMidYMid meet"/>`:'';
   if(f.t=='cart'){const g=fgCartEsc(f);o=figInnerCart(f).o;s.setAttribute('viewBox','-16 -18 362 296');h=f.pts.map((p,i)=>`<circle class=fgh data-i="${i}" cx="${(g.ox+(p.x-f.x[0])*g.sx).toFixed(1)}" cy="${(g.oy+(f.y[1]-p.y)*g.sy).toFixed(1)}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`).join('')}
+  else if(f.t=='sol'||f.t=='ret'){const rr=f.t=='sol'?figInnerSol(f):figInnerRet(f);o=rr.o;const x0=Math.min(0,rr.bb[0]-6),y0=Math.min(0,rr.bb[1]-6),x1=Math.max(480,rr.bb[2]+6),y1=Math.max(320,rr.bb[3]+6);s.setAttribute('viewBox',`${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}`)}
   else if(f.t=='circ'){o=figInnerCirc(f).o;h=f.pts.map((p,i)=>{const q=figPc(f,i);return `<circle class=fgh data-i="${i}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`}).join('')}
   else{const rp=figInnerPoly(f);o=rp.o;s.setAttribute('viewBox',`${Math.min(-12,rp.bb[0]-6).toFixed(0)} ${Math.min(-8,rp.bb[1]-6).toFixed(0)} ${(Math.max(342,rp.bb[2]+6)-Math.min(-12,rp.bb[0]-6)).toFixed(0)} ${(Math.max(178,rp.bb[3]+6)-Math.min(-8,rp.bb[1]-6)).toFixed(0)}`);h=f.g?'':f.p.map((p,i)=>`<circle class=fgh data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="10" fill="rgba(93,205,176,.28)" stroke="#2a9d84" stroke-width="1.5"/>`).join('')}
   s.innerHTML=fundo+o+h}
@@ -105,9 +106,9 @@ const fgSel=(v,op,fn)=>`<select onchange="${fn}this.value)">${op.map(([k,t])=>`<
 const fgRem2=(lista,i)=>`<button class=sx type=button aria-label="Tirar" onclick="FG.f.${lista}.splice(${i},1);fgCanvas();fgPainel()">✕</button>`;
 const fgNum=(v,fn,ex)=>`<input class="fi fgnum" type=number inputmode=decimal step=any value="${v}" oninput="${fn}"${ex||''}>`;
 function fgPainel(manter){const f=FG.f,p=$('#fgpn');if(!p)return;
-  document.querySelectorAll('#fgtabs .tg').forEach((b,i)=>b.classList.toggle('on',FG_ABAS[f.t][i]&&FG_ABAS[f.t][i][0]==FG.aba));
+  document.querySelectorAll('#fgtabs .tg').forEach((b,i)=>b.classList.toggle('on',fgAbas(f)[i]&&fgAbas(f)[i][0]==FG.aba));
   if(manter&&document.activeElement&&p.contains(document.activeElement))return;
-  p.innerHTML=f.t=='circ'?fgPCirc(f):f.t=='cart'?fgPCart(f):f.t=='graf'?fgPGraf(f):f.t=='tab'?fgPTab(f):fgPPoly(f);melhoraSel()}
+  p.innerHTML=f.t=='sol'?fgPSol(f):f.t=='ret'?fgPRet(f):f.t=='circ'?fgPCirc(f):f.t=='cart'?fgPCart(f):f.t=='graf'?fgPGraf(f):f.t=='tab'?fgPTab(f):fgPPoly(f);melhoraSel()}
 function fgPPolyOld(f){const N=f.p.length,nm=fgNomes(f);
   if(FG.aba=='forma')return `<label class=f1>Nomes dos vértices</label><div class=fr>${f.n.map((n,i)=>`<input class="fi fgn" maxlength=2 value="${esc(n)}" oninput="FG.f.n[${i}]=this.value;fgCanvas()">`).join('')}</div>
     <div class=fg><button class="tg ${f.nm?'on':''}" type=button onclick="FG.f.nm=!FG.f.nm;fgCanvas();fgPainel()">Mostrar nomes</button><button class="tg ${FG.grade?'on':''}" type=button onclick="FG.grade=!FG.grade;fgPainel()">Alinhar à grade</button></div>
@@ -279,3 +280,49 @@ async function imgUsar(){if(!IM.dataUrl)return msg('Escolha uma imagem primeiro.
   if(!id){if(IM.dataUrl.length>270000)return msg('Imagem grande demais. Use "Preto e branco" ou uma imagem menor.');
     try{const j=await api('salvarImagem',{dados:IM.dataUrl},true);id=j.id}catch{return}FIMG[id]=IM.dataUrl}
   Q.e.figura=JSON.stringify({t:'img',id,w:IM.w});qEdDes()}
+
+/* ---------- Sólidos e retas: painéis do editor ---------- */
+const fgAbas=f=>f.t=='ret'&&f.k=='pts'?FG_ABAS.retp:FG_ABAS[f.t];
+function fgModeloSol(){const f=FG.f,s=document.createElement('select');Object.keys(FG_SOL).forEach(m=>{const o=document.createElement('option');o.textContent=m;o.selected=m==f.m;s.appendChild(o)});
+  s.onchange=()=>{const v=figNovaSol(s.value);v.un=f.un;v.oc=f.oc;v.w=f.w;FG.f=v;FG.aba='forma';fgDes()};abreSel(s,()=>{})}
+function fgTipoRet(){const f=FG.f,s=document.createElement('select');[['par','Paralelas e transversais'],['pts','Pontos sobre uma reta']].forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t;o.selected=k==f.k;s.appendChild(o)});
+  s.onchange=()=>{if(s.value==f.k)return;const v=figNovaRet(s.value);v.un=f.un;v.w=f.w;FG.f=v;FG.aba='forma';fgDes()};abreSel(s,()=>{})}
+const fgLarg=f=>`<label class=f1 id=fgwl>Largura na prova: ${f.w||80}% da coluna</label><input type=range min=25 max=100 step=5 value="${f.w||80}" oninput="FG.f.w=+this.value;$('#fgwl').textContent='Largura na prova: '+this.value+'% da coluna'">`;
+const fgUnid=f=>`<div class=fr2><span class=f1i style="width:170px;flex:none">Unidade das medidas</span><input class="fi fgnum" maxlength=4 value="${esc(f.un===undefined?'cm':f.un)}" oninput="FG.f.un=this.value;fgCanvas()"></div>`;
+const fgLinha=(txt,v)=>`<span class=f1i style="width:170px;flex:none">${txt}</span>${v}`;
+/* sólidos */
+function fgPSol(f){const au=figSolAuto(f);
+  if(FG.aba=='forma')return `<label class=f1>Medidas para desenhar</label>${FG_SOL[f.m].map(([k,t])=>`<div class=fr2>${fgLinha(esc(t),fgNum(f.v[k],`fgSolPar('${k}',this.value)`))}</div>`).join('')}${fgUnid(f)}<small class=f11>A figura se desenha sozinha, em perspectiva simples e sempre no mesmo ângulo.</small>`;
+  if(FG.aba=='rot')return FG_SOLL[f.m].map(([k,t])=>{const l=f.lb[k]=f.lb[k]||{ver:false,txt:''};return `<div class=fr2><b class=fgl style="width:104px;flex:none">${esc(t)}</b><input class=fi placeholder="${esc(au[k]||'')}" value="${esc(l.txt||'')}" oninput="fgSolLb('${k}',this.value,this)"><button class="tg ${l.ver?'on':''}" type=button onclick="fgSolVer('${k}')">Ver</button></div>`}).join('')+'<small class=f11>Digite um texto (x, 6 cm, 2x + 1) ou deixe vazio para a medida automática. Raio e altura também desenham o segmento tracejado.</small>';
+  return `<div class=fg><button class="tg ${f.oc!==false?'on':''}" type=button onclick="FG.f.oc=FG.f.oc===false;fgCanvas();fgPainel()">Arestas ocultas tracejadas</button></div>${fgLarg(f)}`}
+function fgSolPar(k,v){const n=parseFloat(String(v).replace(',','.'));if(isFinite(n)&&n>0){FG.f.v[k]=n;fgCanvas()}}
+function fgSolLb(k,v,el){const l=FG.f.lb[k]=FG.f.lb[k]||{ver:false,txt:''};l.txt=v;if(v&&!l.ver){l.ver=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgSolVer(k){const l=FG.f.lb[k]=FG.f.lb[k]||{ver:false,txt:''};l.ver=!l.ver;fgCanvas();fgPainel()}
+/* retas */
+function fgPRet(f){const par=f.k!='pts',n=par?f.np:f.n,au=figRetAuto(f),nm=i=>figRetNm(f,i);
+  const btn=(k,vs,cur)=>`<div class=fg>${vs.map(v=>`<button class="tg ${cur==v?'on':''}" type=button onclick="fgRetN('${k}',${v})">${v}</button>`).join('')}</div>`;
+  if(FG.aba=='forma'){let h='';
+    if(par)h+=`<label class=f1>Paralelas</label>${btn('np',[2,3,4],f.np)}<label class=f1>Transversais</label>${btn('nt',[1,2],f.nt)}<div class=fr2>${fgLinha('Inclinação das paralelas (°)',fgNum(f.th||0,"fgRetV('th',this.value)"))}</div><div class=fr2>${fgLinha('Ângulo da transversal 1 (°)',fgNum(f.fa[0],"fgRetFa(0,this.value)"))}</div>${f.nt>1?`<div class=fr2>${fgLinha('Ângulo da transversal 2 (°)',fgNum(f.fa[1],"fgRetFa(1,this.value)"))}</div>`:''}<label class=f1>Distâncias entre as paralelas</label><div class=fr>${Array.from({length:f.np-1},(_,i)=>fgNum(f.ds[i]||2,`fgRetDs(${i},this.value)`)).join('')}</div>`;
+    else h+=`<label class=f1>Quantidade de pontos</label>${btn('n',[3,4,5],f.n)}<label class=f1>Distâncias entre pontos consecutivos</label><div class=fr>${Array.from({length:f.n-1},(_,i)=>fgNum(f.ds[i]||2,`fgRetDs(${i},this.value)`)).join('')}</div><div class=fr2>${fgLinha('Inclinação da reta (°)',fgNum(f.th||0,"fgRetV('th',this.value)"))}</div>`;
+    return h+fgUnid(f)+fgLarg(f)+'<small class=f11>Os valores só desenham a figura. Os rótulos são texto livre e não precisam coincidir.</small>'}
+  if(FG.aba=='nomes'){const ins=(a,b,pre)=>Array.from({length:b-a},(_,k)=>`<input class="fi fgn" maxlength=2 value="${esc(nm(a+k))}" oninput="fgRetNm(${a+k},this.value)">`).join('');
+    if(!par)return `<label class=f1>Nomes dos pontos</label><div class=fr>${ins(0,n)}</div><label class=f1>Nome da reta</label><div class=fr><input class="fi fgn" maxlength=3 value="${esc(f.rn===undefined?'r':f.rn)}" oninput="FG.f.rn=this.value;fgCanvas()"></div>`;
+    let h='';for(let j=0;j<f.nt;j++)h+=`<label class=f1>Pontos da transversal ${j+1}</label><div class=fr>${ins(j*n,j*n+n)}</div>`;
+    h+=`<label class=f1>Nomes das paralelas</label><div class=fr>${Array.from({length:n},(_,i)=>`<input class="fi fgn" maxlength=2 value="${esc(f.rn[i]!==undefined?f.rn[i]:'rstu'[i])}" oninput="FG.f.rn[${i}]=this.value;fgCanvas()">`).join('')}</div><label class=f1>Nomes das transversais</label><div class=fr>${Array.from({length:f.nt},(_,j)=>`<input class="fi fgn" maxlength=2 value="${esc(f.rt[j]!==undefined?f.rt[j]:'mn'[j])}" oninput="FG.f.rt[${j}]=this.value;fgCanvas()">`).join('')}</div>`;return h}
+  if(FG.aba=='segs'){let h='';const row=(k,rot,def)=>{const q=f.sg[k]||{},ver=q.ver===undefined?def:q.ver;return `<div class=fr2><b class=fgl style="width:44px;flex:none">${esc(rot)}</b><input class=fi placeholder="${esc(au[k])}" value="${esc(q.txt||'')}" oninput="fgRetSg('${k}',this.value,this,${def})"><button class="tg ${ver?'on':''}" type=button onclick="fgRetSgV('${k}',${def})">Ver</button></div>`};
+    if(par){for(let j=0;j<f.nt;j++)for(let i=0;i<n-1;i++)h+=row(j+'.'+i,nm(j*n+i)+nm(j*n+i+1),j==0)}
+    else{for(let i=0;i<n-1;i++)h+=row(String(i),nm(i)+nm(i+1),true);h+=`<div class=fr2><button class="tg ${f.tot?'on':''}" type=button onclick="FG.f.tot=!FG.f.tot;fgCanvas();fgPainel()">Medida total</button><input class=fi placeholder="${esc(au.tot)}" value="${esc(f.tt||'')}" oninput="FG.f.tt=this.value;FG.f.tot=true;fgCanvas()"></div>`}
+    return h+'<small class=f11>Digite um texto (x, 6 cm, x + 2) ou deixe vazio para a medida automática.</small>'}
+  /* ângulos (transversal 1) */
+  let h=`<label class=f1>Toque no quadrante do ângulo (1º ao 4º, contados a partir da paralela, para a direita)</label>`;
+  for(let i=0;i<n;i++)h+=`<div class=fr><span class=f1i style="width:60px;flex:none">em ${esc(nm(i))}</span>${[1,2,3,4].map(q=>`<button class="tg ${f.an.some(a=>a.i==i&&a.q==q)?'on':''}" type=button onclick="fgRetAn(${i},${q})">${q}º</button>`).join('')}</div>`;
+  f.an.forEach((a,k)=>{if(a.i>=n)return;h+=`<div class=fr2><b class=fgl style="width:60px;flex:none">${esc(nm(a.i))} · ${a.q}º</b><input class=fi placeholder="automático" value="${esc(a.txt||'')}" oninput="FG.f.an[${k}].txt=this.value;fgCanvas()"></div>`});
+  return h+'<small class=f11>Vazio mostra o valor da figura; digite x ou 3x + 10 para um texto livre.</small>'}
+function fgRetN(k,v){const f=FG.f;f[k]=v;if(k=='np'||k=='n'){const m=(k=='np'?f.np:f.n)-1;while(f.ds.length<m)f.ds.push(2)}f.an=(f.an||[]).filter(a=>a.i<(f.np||0));fgCanvas();fgPainel()}
+function fgRetV(k,v){const n=parseFloat(String(v).replace(',','.'));if(isFinite(n)){FG.f[k]=n;fgCanvas()}}
+function fgRetFa(j,v){const n=parseFloat(String(v).replace(',','.'));if(isFinite(n)&&n>=10&&n<=170){FG.f.fa[j]=n;fgCanvas()}}
+function fgRetDs(i,v){const n=parseFloat(String(v).replace(',','.'));if(isFinite(n)&&n>0){FG.f.ds[i]=n;fgCanvas()}}
+function fgRetNm(i,v){FG.f.nm[i]=v;fgCanvas()}
+function fgRetSg(k,v,el,def){const f=FG.f,q=f.sg[k]=f.sg[k]||{};q.txt=v;if(v&&q.ver!==true){q.ver=true;el.nextElementSibling.classList.add('on')}fgCanvas()}
+function fgRetSgV(k,def){const f=FG.f,q=f.sg[k]=f.sg[k]||{},cur=q.ver===undefined?!!def:q.ver;q.ver=!cur;fgCanvas();fgPainel()}
+function fgRetAn(i,q){const f=FG.f,k=f.an.findIndex(a=>a.i==i&&a.q==q);if(k>=0)f.an.splice(k,1);else f.an.push({i,q,txt:''});fgCanvas();fgPainel()}
