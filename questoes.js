@@ -1,6 +1,6 @@
 /* Questões: editor (objetiva e discursiva), figuras geométricas e prévia "como fica na prova" */
 /* ---------- Editor da questão ---------- */
-const QK=[['x²','$x^{2}$','2'],['a/b','$\\frac{a}{b}$','a'],['√','$\\sqrt{x}$','x'],['π','$\\pi$',''],['°','°',''],['≤','$\\leq$',''],['≥','$\\geq$',''],['≠','$\\neq$','']];
+const QK=[['x²','$x^{2}$','2'],['a/b','$\\frac{a}{b}$','a'],['√','$\\sqrt{x}$','x'],['π','$\\pi$',''],['°','°',''],['≤','$\\leq$',''],['≥','$\\geq$',''],['≠','$\\neq$',''],['Fórmula','','']];
 async function qEd(id){await carrega('figuras');const q=id&&Q.L.find(x=>x.id==id);if(q&&q.figura)await figImgCarrega([q.figura]);
   Q.e=q?{...q,alts:[...q.alts],itens:[...(q.itens||[])],figura:q.figura||'',tipo:q.tipo||'objetiva'}:{id:'',tipo:'objetiva',serie:Q.f.s||'8',bncc:'',saeb:'',nivel:'',assunto:'',enunciado:'',alts:['','','',''],correta:'',itens:[''],figura:'',obs:''};
   if(!Q.e.itens.length)Q.e.itens=[''];qEdDes()}
@@ -38,8 +38,8 @@ function abreBusca(titulo,itens,atual,cb){const ov=document.createElement('div')
     if(!itens.length)L.insertAdjacentHTML('beforeend','<small class=f11>Nenhuma habilidade cadastrada. Importe em Avaliações, Habilidades.</small>')};
   I.oninput=des;des();ov.appendChild(sh);document.body.appendChild(ov)}
 const nrmQ=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function qTecla(i){const[,s,sel]=QK[i],t=$('#qen');if(!t)return;const a=t.selectionStart,b=t.selectionEnd,v=t.value;t.value=v.slice(0,a)+s+v.slice(b);
-  let ini=a+s.length,fim=ini;if(sel){const k=s.indexOf('{'+sel+'}');if(k>=0){ini=a+k+1;fim=ini+sel.length}}t.focus();t.setSelectionRange(ini,fim);Q.e.enunciado=t.value;qPrev()}
+function qTecla(i){let[,s,sel]=QK[i];const t=$('#qen');if(!t)return;const a=t.selectionStart,b=t.selectionEnd,v=t.value;if(!s){s='$'+v.slice(a,b)+'$';sel=''}t.value=v.slice(0,a)+s+v.slice(b);
+  let ini=a+s.length,fim=ini;if(sel){const k=s.indexOf('{'+sel+'}');if(k>=0){ini=a+k+1;fim=ini+sel.length}}if(!QK[i][1]&&a==b){ini=fim=a+1}t.focus();t.setSelectionRange(ini,fim);Q.e.enunciado=t.value;qPrev()}
 function qFig(){const p=$('#qfig'),e=Q.e;if(!p)return;const f=figHtml(e.figura,170);
   p.innerHTML=f?`<div class=fcard><div class=fth>${f}</div><div class=fbt><button class=tg type=button onclick=fgAbrir()>Editar figura</button><button class=tg type=button onclick=fgRem()>Remover</button></div></div>`:'<button class=tg type=button onclick=fgTipos()>+ Adicionar figura</button>'}
 function fgRem(){if(!confirm('Remover a figura desta questão?'))return;Q.e.figura='';qFig();qPrev()}

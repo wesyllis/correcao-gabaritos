@@ -2,21 +2,22 @@
    imprimir em PDF e registrar o gabarito para a correção por foto. */
 let AV={L:[],e:null,Q:{},QL:[],f:{b:'',s:'',t:''},tipo:'A',pv:null,dir:0};
 const avN=a=>a.filter(x=>AV.Q[x]).length;
-const avPlano=t=>String(t||'').replace(/\$/g,'').replace(/\\[a-zA-Z]+/g,' ').replace(/\s+/g,' ').trim();
+const avPlano=t=>txPlano(t);
 async function avalCarrega(){await Promise.all([carrega('figuras'),carrega('prova')]);
   const[q,a,t]=await Promise.all([lerC('questoes'),lerC('avaliacoes'),lerC('turmas')]);AV.QL=q.questoes.filter(x=>x.status!='arquivada');AV.Q={};q.questoes.forEach(x=>AV.Q[x.id]=x);AV.L=a.avaliacoes;S.turmas=t.turmas;await escCarrega()}
 async function avalLista(){if(!cfg.url)return conf();h('<p>Carregando…</p>','gab');try{await avalCarrega()}catch(e){return provasTela()}avalListaDes()}
 function avalListaDes(){const L=AV.L.filter(a=>a.status!='arquivada').sort((a,b)=>String(b.atualizada).localeCompare(String(a.atualizada)));
-  h(`${cabec('Montar avaliação','Prova a partir do banco de questões','provasTela()')}<div>${L.length?L.map(a=>`<button class=ar type=button data-i="${esc(a.id)}" onclick="avalEd(this.dataset.i)"><span class=c>${esc(a.nome)}</span><span class=e>${avN(a.dados.q||[])} questões</span></button>`).join(''):'<p>Nenhuma avaliação ainda. Toque em Nova avaliação.</p>'}</div><button onclick="avalEd()">Nova avaliação</button><button class=g onclick=provasTela()>Voltar</button>`,'gab')}
+  h(`${cabec('Montar avaliação','Prova a partir do banco de questões','provasTela()')}<div>${L.length?L.map(a=>`<div style="display:flex;gap:6px;align-items:stretch"><button class=ar type=button style="flex:1;min-width:0" data-i="${esc(a.id)}" onclick="avalEd(this.dataset.i)"><span class=c>${esc(a.nome)}</span><span class=e>${avN(a.dados.q||[])} questões</span></button><button class=sx type=button data-i="${esc(a.id)}" aria-label="Excluir" onclick="avalExc(this.dataset.i)">✕</button></div>`).join(''):'<p>Nenhuma avaliação ainda. Toque em Nova avaliação.</p>'}</div><button onclick="avalEd()">Nova avaliação</button><button class=g onclick=provasTela()>Voltar</button>`,'gab')}
 function avalEd(id){const a=id&&AV.L.find(x=>x.id==id);
-  AV.e=a?{id:a.id,nome:a.nome,turma:a.turma,d:JSON.parse(JSON.stringify(a.dados))}:{id:'',nome:'',turma:turmaAtiva(),d:{tipoAv:'SIMULADO',numero:'',disciplina:(S.esc&&S.esc.disciplina)||'Matemática',ano:String(new Date().getFullYear()),q:[],cfg:{}}};
+  AV.e=a?{id:a.id,nome:a.nome,man:true,turma:a.turma,d:JSON.parse(JSON.stringify(a.dados))}:{id:'',nome:'',man:false,turma:turmaAtiva(),d:{tipoAv:'SIMULADO',numero:'',disciplina:(S.esc&&S.esc.disciplina)||'Matemática',ano:String(new Date().getFullYear()),q:[],cfg:{}}};
   const c=AV.e.d.cfg=AV.e.d.cfg||{};if(c.folha===undefined)c.folha=true;if(c.just===undefined)c.just=true;if(c.esp===undefined)c.esp=true;if(c.fil===undefined)c.fil=true;if(!c.texto)c.texto='auto';if(!c.notaMax)c.notaMax=10;if(!c.seedB)c.seedB=Math.floor(Math.random()*1e6)+1;if(!c.trava)c.trava={};if(!c.ori||!c.ori.length)c.ori=PV_ORI.slice();
   AV.e.d.q=AV.e.d.q||[];avalEdDes()}
 const avObj=()=>({...AV.e.d,turma:AV.e.turma});
 function avalEdDes(){const e=AV.e,d=e.d,c=d.cfg,T=['',...S.turmas];
-  h(`${cabec(e.id?esc(e.nome||'Avaliação'):'Nova avaliação','','avalLista()')}
+  h(`${cabec(e.id?esc(e.man&&e.nome?e.nome:avAuto()):'Nova avaliação','','avalLista()')}
   <div class=qx><div class=qf>
   <div class=fr2><span class=f1i style="width:60px">Tipo</span><input class=fi value="${esc(d.tipoAv)}" oninput="AV.e.d.tipoAv=this.value"><span class=f1i>Nº</span><input class="fi" style="max-width:90px" value="${esc(d.numero)}" placeholder="4.1" oninput="AV.e.d.numero=this.value"></div>
+  <div class=fr2><span class=f1i style="width:60px">Nome</span><input class=fi value="${esc(e.man?e.nome:'')}" placeholder="${esc(avAuto())}" oninput="AV.e.nome=this.value.trim();AV.e.man=!!AV.e.nome"></div><small class=f11>Deixe o nome vazio para ele acompanhar o tipo, o número e a turma.</small>
   <div class=fr2><span class=f1i style="width:60px">Turma</span><select onchange="AV.e.turma=this.value">${T.map(t=>`<option value="${esc(t)}" ${t==e.turma?'selected':''}>${t?esc(t):'Em branco (várias turmas)'}</option>`).join('')}</select></div>
   <div class=fr2><span class=f1i style="width:60px">Disciplina</span><input class=fi value="${esc(d.disciplina)}" oninput="AV.e.d.disciplina=this.value"><span class=f1i>Ano</span><input class=fi style="max-width:84px" value="${esc(d.ano)}" oninput="AV.e.d.ano=this.value"></div>
   <label class=f1>Opções</label><div class=fg>
@@ -25,7 +26,7 @@ function avalEdDes(){const e=AV.e,d=e.d,c=d.cfg,T=['',...S.turmas];
   <div class=fr2><span class=f1i style="flex:none">Nota máxima</span><input class="fi fgnum" type=number step=any value="${c.notaMax}" oninput="AV.e.d.cfg.notaMax=+this.value||10"></div>
   <label class=f1>Orientações (uma por linha)</label><textarea rows=4 oninput="AV.e.d.cfg.ori=this.value.split('\\n')">${esc(c.ori.join('\n'))}</textarea>
   </div><div class=qp><label class=f1 id=avh></label><div id=avq></div><button class=tg type=button onclick=avalPick()>+ Adicionar do banco</button><div id=avw></div></div></div>
-  <div class="ebt qbt"><button type=button onclick="avalPrev('A')">Pré-visualizar</button><button class=g type=button onclick=avalSalva()>Salvar</button></div>${e.id?`<div class=fg><button class=tg type=button onclick="avalArq()">Arquivar esta avaliação</button></div>`:''}`,'gab');
+  <div class="ebt qbt"><button type=button onclick="avalPrev('A')">Pré-visualizar</button><button class=g type=button onclick=avalSalva()>Salvar</button></div>${e.id?`<div class=fg><button class=tg type=button onclick="avalExc(AV.e.id)">Excluir esta avaliação</button></div>`:''}`,'gab');
   $('#app').classList.add('wide');avalQs();melhoraSel()}
 const AV_ORI2=['Leia com atenção cada questão antes de responder;','Utilize caneta azul ou preta;','Apresente os cálculos nos espaços indicados.'];
 function avCfg(k){const c=AV.e.d.cfg;c[k]=k=='just'?c.just===false:!c[k];if(k=='folha'){const j=JSON.stringify(c.ori);if(!c.folha&&j==JSON.stringify(PV_ORI))c.ori=AV_ORI2.slice();else if(c.folha&&j==JSON.stringify(AV_ORI2))c.ori=PV_ORI.slice()}avalEdDes()}
@@ -52,12 +53,13 @@ function avalPickLista(){const f=AV.f,sel=new Set(AV.e.d.q),series=[...new Set(A
 const avN2=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function avEscolhe(id){const q=AV.e.d.q,i=q.indexOf(id);if(i<0){if(q.length>=40)return msg('No máximo 40 questões.');q.push(id)}else q.splice(i,1);avalPickLista()}
 /* salvar */
-const avNome=()=>{const e=AV.e,d=e.d;return e.nome||[d.tipoAv,d.numero].filter(Boolean).join(' ')+(e.turma?' - '+e.turma:'')};
-async function avalSalva(sem){const e=AV.e;if(!e.d.q.length)return msg('Escolha pelo menos uma questão.');e.nome=e.nome||avNome();
+const avAuto=()=>{const e=AV.e,d=e.d;return [d.tipoAv,d.numero].filter(Boolean).join(' ')+(e.turma?' - '+e.turma:'')};
+const avNome=()=>{const e=AV.e;return e.man&&e.nome?e.nome:avAuto()};
+async function avalSalva(sem){const e=AV.e;if(!e.d.q.length)return msg('Escolha pelo menos uma questão.');e.nome=avNome();
   try{const j=await api('salvarAvaliacao',{id:e.id,nome:e.nome,turma:e.turma,dados:JSON.stringify(e.d)},true);e.id=j.id}catch{return false}
   const r=AV.L.find(x=>x.id==e.id);if(r){r.nome=e.nome;r.turma=e.turma;r.dados=JSON.parse(JSON.stringify(e.d))}else AV.L.push({id:e.id,nome:e.nome,turma:e.turma,dados:JSON.parse(JSON.stringify(e.d)),status:'ativa',atualizada:new Date().toISOString()});
   if(!sem){msg('Avaliação salva.');avalEdDes()}return true}
-async function avalArq(){if(!confirm('Arquivar esta avaliação?'))return;try{await api('statusAvaliacao',{id:AV.e.id,status:'arquivada'},true)}catch{return}const r=AV.L.find(x=>x.id==AV.e.id);if(r)r.status='arquivada';msg('Avaliação arquivada.');avalListaDes()}
+async function avalExc(id){if(!confirm('Excluir esta avaliação? Ela sai da lista.'))return;try{await api('statusAvaliacao',{id,status:'arquivada'},true)}catch{return}const r=AV.L.find(x=>x.id==id);if(r)r.status='arquivada';msg('Avaliação excluída.');avalListaDes()}
 /* pré-visualização */
 async function avalPrev(tipo){AV.tipo=tipo||AV.tipo;const e=AV.e,d=e.d,ids=d.q.filter(x=>AV.Q[x]);if(!ids.length)return msg('Escolha pelo menos uma questão.');
   h('<p>Montando a prova…</p>','gab');let r;try{r=await provaMontar(avObj(),AV.tipo,AV.Q)}catch(x){msg('Não consegui montar a prova.');return avalEdDes()}AV.pv=r;
@@ -65,7 +67,8 @@ async function avalPrev(tipo){AV.tipo=tipo||AV.tipo;const e=AV.e,d=e.d,ids=d.q.f
   const gA=pvVersao(avObj(),'A',AV.Q).map(v=>v.correta).join(' '),gB=pvVersao(avObj(),'B',AV.Q).map(v=>v.correta).join(' ');
   h(`${cabec('Pré-visualização','','avalEdDes()')}
   <div class=fg><button class="tg on" type=button onclick=avalEdDes()>‹ Voltar à montagem</button><button class="tg ${AV.tipo=='A'?'on':''}" type=button onclick="avalPrev('A')">Tipo A</button><button class="tg ${AV.tipo=='B'?'on':''}" type=button onclick="avalPrev('B')">Tipo B</button><button class=tg type=button onclick="avSorteia()">Sortear tipo B de novo</button></div>
-  <small class=f11>${r.pags} página${r.pags>1?'s':''} · texto a ${Math.round(r.esc*100)}% · tipo ${AV.tipo}</small>
+  <small class=f11>${r.pags} página${r.pags>1?'s':''} · texto a ${Math.round(r.esc*100)}% · alternativas ${r.nv==3?'em lista':r.nv==2?'em 2 colunas quando cabem':'em linha quando cabem'} · tipo ${AV.tipo}</small>
+  ${r.mais2?'<div class=w>Mesmo comprimindo, a prova não coube em 2 páginas. Reduza questões ou figuras (largura na prova).</div>':''}
   ${r.estouro?'<div class=w>Uma questão é maior que a coluna. Reduza a figura ou divida a questão.</div>':''}${(pvVersao(avObj(),'B',AV.Q).iguais||0)?'<div class=w>Algumas questões com alternativas fixas fazem o tipo B repetir a letra do tipo A em uma posição. Desmarque "fixa" ou troque a ordem.</div>':''}${bloq?`<div class=w>A folha de respostas lê 10 questões objetivas (você tem ${obj}${ids.length!=obj?' e há discursivas':''}). Ajuste a lista ou desligue a folha de respostas.</div>`:''}
   <div id=pvw class=pvw></div><small class=f11><b>Gabarito A:</b> ${gA}<br><b>Gabarito B:</b> ${gB}</small>
   <div class="ebt qbt" style="flex-wrap:wrap"><button type=button ${bloq?'disabled':''} onclick=avImprime()>Imprimir ou PDF</button><button class=g type=button ${bloq?'disabled':''} onclick=avRegistra()>Registrar gabarito</button></div>

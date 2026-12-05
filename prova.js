@@ -31,13 +31,14 @@ function pvVersao(av,tipo,Q){const base=av.q.map(id=>Q[id]).filter(Boolean),L='A
 
 /* ---------- elementos ---------- */
 /* não deixa "(" nem ")" sozinhos na linha ao lado de uma fórmula; afirmativas "( )" ganham recuo */
-const pvTx=t=>{const s=texVirg(t).replace(/\(\$/g,'(\u2060$').replace(/(\$)([.,;:!?)\]])/g,'$1\u2060$2');
-  return s.split('\n').map(l=>/^\s*\(\s*\)/.test(l)?`<div class=pvvf>${esc(l)}</div>`:esc(l)).join('<br>').replace(/<\/div><br>/g,'</div>').replace(/<br><div/g,'<div')};
+const pvTx=t=>{const[p,K]=txPre(t),s=p.replace(/\(\$/g,'(\u2060$').replace(/(\$)([.,;:!?)\]])/g,'$1\u2060$2');
+  return txPos(s.split('\n').map(l=>/^\s*\(\s*\)/.test(l)?`<div class=pvvf>${esc(l)}</div>`:esc(l)).join('<br>').replace(/<\/div><br>/g,'</div>').replace(/<br><div/g,'<div'),K)};
 /* Formato das alternativas pela largura real (depois do KaTeX): numa linha, 2×2 ou em lista */
 const pvPxCol=PV.col*96/72;
 function pvAltMede(e){const a=e.querySelector('.pva');if(!a||e.dataset.dis)return;a.className='pva mw';e._w=[...a.children].map(x=>x.offsetWidth)}
-function pvAltAplica(e,s){const a=e.querySelector('.pva');if(!a||e.dataset.dis||!e._w)return;const w=e._w.map(x=>x*s),g=16*s,soma=w.reduce((x,y)=>x+y,0)+g*(w.length-1),mx=Math.max(...w);
-  a.className='pva '+(w.length==4&&soma<=pvPxCol?'a1':mx<=(pvPxCol-g)/2?'a2':'a3')}
+/* nível 3 = sempre em lista (padrão); 2 = 2×2 quando cada alternativa cabe em meia coluna; 1 = numa linha quando cabem as 4, senão 2×2, senão lista */
+function pvAltAplica(e,s,nv){const a=e.querySelector('.pva');if(!a||e.dataset.dis||!e._w)return;const w=e._w.map(x=>x*s),g=16*s,soma=w.reduce((x,y)=>x+y,0)+g*(w.length-1),mx=Math.max(...w);nv=nv||1;
+  a.className='pva '+(nv>=3?'a3':nv==1&&w.length==4&&soma<=pvPxCol?'a1':mx<=(pvPxCol-g)/2?'a2':'a3')}
 function pvQEl(v,n){const q=v.q,d=document.createElement('div'),fg=figHtml(q.figura,420,true);let fw=0,sp=null;try{sp=JSON.parse(q.figura||'null')}catch(e){}
   if(fg){if(sp&&sp.t=='img')fw=PV.col*Math.min(100,Math.max(20,sp.w||70))/100;else{const m=fg.match(/ width="(\d+)"/);fw=m?+m[1]*0.72:200;if(sp&&['poly','cart','sol','ret','fra','rnum','mal'].includes(sp.t)&&sp.w>=20&&sp.w<=100)fw=PV.col*sp.w/100}}
   const dis=q.tipo=='discursiva',L=dis?(q.itens||[]):v.alts;
@@ -54,12 +55,23 @@ const PV_ORI=['Assinale no gabarito apenas uma alternativa por questão;','Marqu
 
 /* ---------- paginação ---------- */
 const pvGap=2;   // pt de folga entre itens, além do espaçamento da própria questão
-function pvEmpacota(H,o){const cap=k=>PV.pt-2*PV.my-(k<2?o.h1:o.h2)-(o.res||0),cols=[{itens:[],usado:o.fixo}];let estouro=false;
-  H.forEach((h,i)=>{let ci=cols.length-1,c=cols[ci];if(c.usado+h>cap(ci)+.01&&c.itens.length){cols.push({itens:[],usado:0});ci++;c=cols[ci]}
-    if(c.usado+h>cap(ci)+.01)estouro=true;c.itens.push(i);c.usado+=h});
+function pvEmpacota(H,o){const cap=k=>PV.pt-2*PV.my-(k<2?o.h1:o.h2)-(o.res||0),cf=o.cf||1,capc=k=>cap(k)*cf,cols=[{itens:[],usado:o.fixo}];let estouro=false;
+  H.forEach((h,i)=>{let ci=cols.length-1,c=cols[ci];if(c.usado+h>capc(ci)+.01&&c.itens.length){cols.push({itens:[],usado:0});ci++;c=cols[ci]}
+    if(c.usado+h>capc(ci)+.01)estouro=true;c.itens.push(i);c.usado+=h});
   if(cols.length%2)cols.push({itens:[],usado:0});return{cols,estouro,pags:cols.length/2,cap}}
-function pvPack(H,o){let r=pvEmpacota(H,{...o,res:0});const ult=r.pags-1;
-  if(r.cols.some((c,k)=>Math.floor(k/2)==ult&&c.usado>r.cap(k)-24+.01))r=pvEmpacota(H,{...o,res:24});return r}
+function pvPack(H,o){const cf=o.cf||1;let r=pvEmpacota(H,{...o,res:0});const ult=r.pags-1;
+  if(r.cols.some((c,k)=>Math.floor(k/2)==ult&&c.usado>r.cap(k)*cf-24+.01))r=pvEmpacota(H,{...o,res:24});return r}
+/* Meta: sempre 2 páginas (4 colunas). Divide as questões, na ordem, em 4 colunas minimizando a coluna mais cheia (equilibrado);
+   a sobra de cada coluna vira "espaço para cálculos". ok=false quando nem assim cabe em 2 páginas. */
+function pvPack2(H,o){const n=H.length,cap=k=>PV.pt-2*PV.my-(k<2?o.h1:o.h2)-(k>=2?24:0),P=[0];H.forEach(h=>P.push(P[P.length-1]+h));
+  const carga=(k,a,b)=>(k==0?o.fixo:0)+P[b]-P[a],INF=1e9,dp=[],pr=[];
+  for(let k=0;k<4;k++){dp.push(Array(n+1).fill(INF));pr.push(Array(n+1).fill(-1))}
+  for(let b=0;b<=n;b++){const c=carga(0,0,b);if(c<=cap(0)+.01)dp[0][b]=c}
+  for(let k=1;k<4;k++)for(let b=0;b<=n;b++)for(let a=0;a<=b;a++){if(dp[k-1][a]>=INF)continue;const c=carga(k,a,b);if(c>cap(k)+.01)continue;const m=Math.max(dp[k-1][a],c);if(m<dp[k][b]-1e-9){dp[k][b]=m;pr[k][b]=a}}
+  if(dp[3][n]>=INF){const r=pvPack(H,o);return{...r,ok:false}}
+  const lim=[];let b=n;for(let k=3;k>=0;k--){const a=k?pr[k][b]:0;lim[k]=[a,b];b=a}
+  const cols=lim.map(([a,b2],k)=>({itens:Array.from({length:b2-a},(_,t)=>a+t),usado:carga(k,a,b2)}));
+  return{cols,estouro:false,pags:2,cap,ok:true}}
 async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});await figImgCarrega(av.q.map(id=>Q[id]&&Q[id].figura));
   const V=pvVersao(av,tipo,Q),just=!av.cfg||av.cfg.just!==false,folha=av.cfg&&av.cfg.folha!==false,esp=!av.cfg||av.cfg.esp!==false,fixo=av.cfg&&av.cfg.texto=='fixo';
   const med=document.createElement('div');med.className='pvbox'+(just?' pvj':'');med.style.cssText=`position:absolute;left:-9999px;top:0;width:${PV.col}pt;visibility:hidden`;document.body.appendChild(med);
@@ -69,12 +81,13 @@ async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});await f
   await mat(med);try{await document.fonts.ready}catch(x){}
   med.style.setProperty('--s',1);els.forEach(pvAltMede);
   const mg=e=>parseFloat(getComputedStyle(e).marginBottom)||0,h1=pvPt(e1.offsetHeight+mg(e1)),h2=pvPt(e2.offsetHeight+mg(e2));
-  const mede=s=>{med.style.setProperty('--s',s);els.forEach(e=>pvAltAplica(e,s));return{H:els.map(e=>pvPt(e.offsetHeight+mg(e))+pvGap),fixo:pvPt(ori.offsetHeight+mg(ori))+(folha?PV.blocoH+10:0)}};
-  let esc=1,res=null;const tent=[];
-  if(fixo){const m=mede(1);res=pvPack(m.H,{h1,h2,fixo:m.fixo})}
-  else{for(let k=Math.round(PV.fmax*100);k>=Math.round(PV.fmin*100);k--){const s=k/100,m=mede(s),r=pvPack(m.H,{h1,h2,fixo:m.fixo});tent.push({s,r})}
-    const ok=tent.filter(t=>!t.r.estouro),pool=ok.length?ok:tent,minP=Math.min(...pool.map(t=>t.r.pags)),esc0=pool.find(t=>t.r.pags==minP);esc=esc0.s;res=esc0.r}
-  if(fixo)esc=1;const fin=mede(esc);
+  const mede=(s,nv)=>{med.style.setProperty('--s',s);els.forEach(e=>pvAltAplica(e,s,nv));return{H:els.map(e=>pvPt(e.offsetHeight+mg(e))+pvGap),fixo:pvPt(ori.offsetHeight+mg(ori))+(folha?PV.blocoH+10:0)}};
+  /* ordem de compressão: lista → 2×2 → linha; só depois (texto automático) reduz o texto até 85 % */
+  const escalas=[];if(fixo)escalas.push(1);else for(let k=100;k>=Math.round(PV.fmin*100);k--)escalas.push(k/100);
+  let esc=1,nv=3,res=null,mais2=false;
+  busca:for(const s of escalas)for(const n of [3,2,1]){const m=mede(s,n),r=pvPack2(m.H,{h1,h2,fixo:m.fixo});if(r.ok){res=r;esc=s;nv=n;break busca}}
+  if(!res){esc=escalas[escalas.length-1];nv=1;const m=mede(esc,nv);res=pvPack(m.H,{h1,h2,fixo:m.fixo});mais2=res.pags>2}
+  const fin=mede(esc,nv);
   const pgs=[];
   for(let n=0;n<res.pags;n++){const pg=document.createElement('div');pg.className='pvpg'+(just?' pvj':'');pg.style.setProperty('--s',esc);
     pg.appendChild(n==0?pvHeader(av,true):pvHeader(av,false));const g=document.createElement('div');g.className='pvcols';
@@ -86,7 +99,7 @@ async function provaMontar(av,tipo,Q){await carregaKatex().catch(()=>{});await f
       g.appendChild(col)});
     pg.appendChild(g);if(n==res.pags-1){const f=document.createElement('div');f.className='pvfim';f.textContent='BOM DESEMPENHO!';pg.appendChild(f)}pgs.push(pg)}
   med.remove();mh.remove();
-  return{pages:pgs,esc,pags:res.pags,estouro:res.estouro,gab:V.map(v=>v.correta),V}}
+  return{pages:pgs,esc,nv,mais2,pags:res.pags,estouro:res.estouro,gab:V.map(v=>v.correta),V}}
 /* ---------- impressão ---------- */
 function provaImprime(pgs,titulo){let pr=$('#pr');if(!pr){pr=document.createElement('div');pr.id='pr';document.body.appendChild(pr)}
   pr.innerHTML='';pgs.forEach(p=>{const c=p.cloneNode(true);pr.appendChild(c)});

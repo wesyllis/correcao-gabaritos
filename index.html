@@ -190,6 +190,8 @@ button:disabled{opacity:.45}
 .pvaluno{align-items:flex-end}
 .pvj .pve,.pvj .pvo li,.pvj .pva.a3>span{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .pvvf{padding-left:1.7em;text-indent:-1.7em;margin-top:calc(2pt*var(--s,1))}.pvvf:first-child{margin-top:0}
+
+.nm{white-space:nowrap}
 </style><script>try{document.documentElement.dataset.tema=localStorage.tema||(matchMedia("(prefers-color-scheme: dark)").matches?"escuro":"claro")}catch(e){}</script><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23101a2c%22/%3E%3Cg%20transform%3D%22translate%2810.4%2010.4%29%20scale%28.9%29%22%20fill%3D%22none%22%20stroke%3D%22%235dcdb0%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M24%204.5L40.5%2014V34L24%2043.5L7.5%2034V14Z%22/%3E%3Cpath%20d%3D%22M14%2031l8-8%205%205%209-10%22/%3E%3Cpath%20d%3D%22M29.5%2018H36v6.5%22/%3E%3C/g%3E%3C/svg%3E"></head><body><div id="sp"><svg viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M24 4.5L40.5 14V34L24 43.5L7.5 34V14Z"/><path class="a2" pathLength="1" d="M14 31l8-8 5 5 9-10"/><path class="a3" pathLength="1" d="M29.5 18H36v6.5"/><circle cx="14" cy="31" r="1.6"/></svg></div><div id="lk"></div><div id="app"></div><div id="t"></div><button id="th" onclick="tema()" aria-label="Alternar tema claro e escuro"></button><nav id="nv"></nav>
 <script>
 const T0=Date.now();
@@ -618,20 +620,42 @@ function carregaKatex(){return KT||(KT=new Promise((ok,no)=>{
   css('katex.css');
   L('katex.js').catch(()=>{css(N+'katex.min.css');return L(N+'katex.min.js').then(()=>L(N+'contrib/auto-render.min.js'))}).then(ok,e=>{KT=null;no(e)})}))}
 let matAviso=0;
-async function mat(el){try{await carregaKatex();window.renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
+async function mat(el){try{await carregaKatex();window.renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredClasses:['nm'],throwOnError:false})}
   catch(e){if(!matAviso){matAviso=1;msg('Não consegui carregar as fórmulas. Verifique a internet.')}}}
 /* vírgula decimal dentro de fórmulas ($...$): 1,5 vira 1{,}5 para o KaTeX não abrir espaço depois da vírgula */
 const texVirg=t=>String(t==null?'':t).replace(/(\${1,2})([^$]+?)\1/g,(m,d,c)=>d+c.replace(/(\d),(?=\d)/g,'$1{,}')+d);
-const tx=t=>esc(texVirg(t)).replace(/\n/g,'<br>');
-let Q={L:[],H:[],f:{b:'',s:'',st:'ativa'},e:null};
+/* Texto automático: R$ + número vira texto (nunca fórmula); \$ = cifrão literal; fração 3/8, potência x^2 / x² e raiz √9 viram fórmula;
+   toda fração dentro de fórmula sai em \large (se a fórmula não tiver tamanho próprio). Devolve [texto com $...$, peças protegidas]. */
+const TXM=/\$?R\\?\$\s?(\d+(?:\.\d{3})*(?:,\d+)?)\$?/g;
+function txPre(t){const K=[],put=x=>{K.push(x);return '\uE000'+(K.length-1)+'\uE001'};let s=String(t==null?'':t);
+  s=s.replace(TXM,(m,n)=>put('<span class=nm>R$\u00a0'+n+'</span>')).replace(/\\\$/g,()=>put('<span class=nm>$</span>'));
+  s=s.replace(/\$\s*(\uE000\d+\uE001)\s*\$/g,'$1');
+  const MS=/(\$\$[^$]+?\$\$|\$[^$]+?\$)/;
+  s=s.split(MS).map((x,i)=>i%2?x:x.replace(/\\%/g,'%').replace(/\\,/g,'\u202f')
+    .replace(/(?<![\w\/.,])(\d+)\/(\d+)(?![\d\/])/g,(m,a,b)=>/^0\d/.test(a)||/^0\d/.test(b)?m:'$\\frac{'+a+'}{'+b+'}$')
+    .replace(/(?<![\wÀ-ÿ])(\d*[A-Za-z])\^(-?\d+|\{[^}]+\})/g,(m,a,e)=>'$'+a+'^{'+e.replace(/[{}]/g,'')+'}$')
+    .replace(/(?<![\wÀ-ÿ])(?<!\d\s)(\d*[a-ln-zA-LN-Z])([²³])/g,(m,a,e)=>'$'+a+'^{'+(e=='²'?2:3)+'}$')
+    .replace(/(?<![\w,.])(\d+)([²³])/g,(m,a,e)=>'$'+a+'^{'+(e=='²'?2:3)+'}$')
+    .replace(/√(\d+(?:,\d+)?|\([^)]+\))/g,(m,a)=>'$\\sqrt{'+a.replace(/^\(|\)$/g,'')+'}$')).join('');
+  s=s.split(MS).map((x,i)=>{if(i%2==0)return x;const d=x.startsWith('$$')?'$$':'$',c=x.slice(d.length,x.length-d.length).replace(/(?<![\w\/.,{\\^])(\d+)\/(\d+)(?![\d\/}])/g,'\\frac{$1}{$2}').replace(/(\d),(?=\d)/g,'$1{,}');
+    return d+(/\\[dt]?frac/.test(c)&&!/\\(large|Large|LARGE|huge|Huge|small|footnotesize|normalsize|scriptsize|tiny)(?![a-zA-Z])/.test(c)?'\\large ':'')+c+d}).join('');
+  return [s,K]}
+const txPos=(h,K)=>h.replace(/\uE000(\d+)\uE001/g,(m,i)=>K[i]);
+const tx=t=>{const[s,K]=txPre(t);return txPos(esc(s).replace(/\n/g,'<br>'),K)};
+/* texto simples (listas): tira fórmulas e comandos */
+function txPlano(t){const K=[];let s=String(t==null?'':t).replace(/\\\$/g,'\uE002').replace(TXM,(m,n)=>{K.push('R$ '+n);return '\uE003'+(K.length-1)+'\uE004'});
+  s=s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'$1/$2').replace(/\\sqrt\{([^{}]*)\}/g,'√$1').replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\pi/g,'π').replace(/\\leq?/g,'≤').replace(/\\geq?/g,'≥').replace(/\\neq/g,'≠')
+   .replace(/\\%/g,'%').replace(/\\[,;: ]/g,' ').replace(/\\[a-zA-Z]+/g,'').replace(/[{}$]/g,'').replace(/\s+/g,' ').trim();
+  return s.replace(/\uE002/g,'$').replace(/\uE003(\d+)\uE004/g,(m,i)=>K[i])}
+let Q={L:[],H:[],f:{b:'',s:'',st:'ativa'},e:null,n:30};
 function provasTela(){h(`<h1>Avaliações</h1>${AJ('avalLista()','Montar avaliação')}${AJ('irCorrigir()','Corrigir por foto')}${AJ('irRes()','Resultados')}${AJ('qBanco()','Banco de questões')}${AJ('gabNovo()','Gabaritos')}${AJ('habTela()','Habilidades (BNCC e Saeb)')}`,'gab')}
 async function qBanco(){try{const[a,b]=await Promise.all([api('questoes'),api('habilidades')]);Q.L=a.questoes;Q.H=b.habilidades}catch{return}qTela()}
-function qTela(){h(`<h1>Banco de questões</h1><input placeholder="Buscar no enunciado, assunto ou habilidade" value="${esc(Q.f.b)}" oninput="Q.f.b=this.value;qLista()">
-  <select onchange="Q.f.s=this.value;qLista()"><option value="">Todas as séries</option>${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${Q.f.s==n?'selected':''}>${n}º ano</option>`).join('')}</select>
-  <div><button class="s ${Q.f.st=='arquivada'?'on':''}" onclick="Q.f.st=Q.f.st=='ativa'?'arquivada':'ativa';qTela()">${Q.f.st=='ativa'?'Ver arquivadas':'Voltar às ativas'}</button></div>
-  <div id=ql></div><button onclick=qEd()>Nova questão</button><button class=g onclick=provasTela()>Voltar</button>`,'gab');qLista()}
-function qLista(){const f=Q.f,b=f.b.toLowerCase().trim(),L=Q.L.filter(q=>q.status==f.st&&(!f.s||q.serie==f.s)&&(!b||[q.enunciado,q.assunto,q.bncc,q.saeb,q.id].join(' ').toLowerCase().includes(b)));
-  $('#ql').innerHTML=L.length?L.slice().reverse().map(q=>`<button class="g al" data-i="${esc(q.id)}" onclick="qEd(this.dataset.i)"><span>${esc(q.enunciado.replace(/\$/g,'').slice(0,90))}${q.enunciado.length>90?'…':''}<small>${[q.id,q.serie&&q.serie+'º ano',q.tipo=='discursiva'&&'discursiva',q.figura&&'figura',q.bncc,q.saeb,q.nivel&&'nível '+q.nivel].filter(Boolean).map(esc).join(' · ')}</small></span><span>›</span></button>`).join(''):'<p>Nenhuma questão encontrada.</p>'}
+function qTela(){h(`${cabec('Banco de questões','','provasTela()')}<button onclick=qEd()>Nova questão</button><input placeholder="Buscar no enunciado, assunto ou habilidade" value="${esc(Q.f.b)}" oninput="Q.f.b=this.value;Q.n=30;qLista()">
+  <select onchange="Q.f.s=this.value;Q.n=30;qLista()"><option value="">Todas as séries</option>${[1,2,3,4,5,6,7,8,9].map(n=>`<option value="${n}" ${Q.f.s==n?'selected':''}>${n}º ano</option>`).join('')}</select>
+  <div><button class="s ${Q.f.st=='arquivada'?'on':''}" onclick="Q.f.st=Q.f.st=='ativa'?'arquivada':'ativa';Q.n=30;qTela()">${Q.f.st=='ativa'?'Ver arquivadas':'Voltar às ativas'}</button></div>
+  <div id=ql></div>`,'gab');Q.n=Q.n||30;qLista()}
+function qLista(){const f=Q.f,b=f.b.toLowerCase().trim(),L=Q.L.filter(q=>q.status==f.st&&(!f.s||q.serie==f.s)&&(!b||[q.enunciado,q.assunto,q.bncc,q.saeb,q.id].join(' ').toLowerCase().includes(b))).reverse(),n=Q.n||30;
+  $('#ql').innerHTML=(L.length?L.slice(0,n).map(q=>{const t=txPlano(q.enunciado);return `<button class="g al" data-i="${esc(q.id)}" onclick="qEd(this.dataset.i)"><span>${esc(t.slice(0,90))}${t.length>90?'…':''}<small>${[q.id,q.serie&&q.serie+'º ano',q.tipo=='discursiva'&&'discursiva',q.figura&&'figura',q.bncc,q.saeb,q.nivel&&'nível '+q.nivel].filter(Boolean).map(esc).join(' · ')}</small></span><span>›</span></button>`}).join('')+(L.length>n?`<button class=g onclick="Q.n=${n}+30;qLista()">Mostrar mais (${L.length-n} restantes)</button>`:''):'<p>Nenhuma questão encontrada.</p>')}
 async function qStatus(id,st){try{await api('statusQuestao',{id,status:st},true)}catch{return}msg(st=='arquivada'?'Questão arquivada':'Questão restaurada');qBanco()}
 async function habTela(){let j;try{j=(await api('habilidades')).habilidades}catch{return}Q.H=j;const n=r=>j.filter(x=>x.ref==r).length;
   h(`<h1>Habilidades</h1><p>Cadastradas: BNCC ${n('BNCC')} · Saeb 2025 (9º ano) ${n('SAEB9')}</p><label>Tipo de lista</label><select id=hr><option value="BNCC">BNCC</option><option value="SAEB9">Matriz do Saeb 2025 (9º ano)</option></select>
