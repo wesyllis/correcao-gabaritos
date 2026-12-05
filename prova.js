@@ -39,7 +39,7 @@ function pvAltMede(e){const a=e.querySelector('.pva');if(!a||e.dataset.dis)retur
 function pvAltAplica(e,s){const a=e.querySelector('.pva');if(!a||e.dataset.dis||!e._w)return;const w=e._w.map(x=>x*s),g=16*s,soma=w.reduce((x,y)=>x+y,0)+g*(w.length-1),mx=Math.max(...w);
   a.className='pva '+(w.length==4&&soma<=pvPxCol?'a1':mx<=(pvPxCol-g)/2?'a2':'a3')}
 function pvQEl(v,n){const q=v.q,d=document.createElement('div'),fg=figHtml(q.figura,420,true);let fw=0,sp=null;try{sp=JSON.parse(q.figura||'null')}catch(e){}
-  if(fg){if(sp&&sp.t=='img')fw=PV.col*Math.min(100,Math.max(20,sp.w||70))/100;else{const m=fg.match(/ width="(\d+)"/);fw=m?+m[1]*0.72:200;if(sp&&(sp.t=='poly'||sp.t=='cart'||sp.t=='sol'||sp.t=='ret')&&sp.w>=20&&sp.w<=100)fw=PV.col*sp.w/100}}
+  if(fg){if(sp&&sp.t=='img')fw=PV.col*Math.min(100,Math.max(20,sp.w||70))/100;else{const m=fg.match(/ width="(\d+)"/);fw=m?+m[1]*0.72:200;if(sp&&['poly','cart','sol','ret','fra','rnum','mal'].includes(sp.t)&&sp.w>=20&&sp.w<=100)fw=PV.col*sp.w/100}}
   const dis=q.tipo=='discursiva',L=dis?(q.itens||[]):v.alts;
   d.className='pvq';if(dis)d.dataset.dis='1';d.innerHTML=`<div class=pve><b>Q.${n}.</b> ${pvTx(q.enunciado)}</div>${fg?`<div class=pvf style="width:calc(${fw.toFixed(1)}pt*var(--s,1));max-width:100%">${fg}</div>`:''}<div class="pva ${dis?'a3':'a2'}">${L.map((a,i)=>`<span><b>${'abcdefghijkl'[i]})</b> ${pvTx(a)}</span>`).join('')}</div>`;return d}
 const pvEsc=()=>S.esc||{};

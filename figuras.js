@@ -254,7 +254,7 @@ function figInnerGraf(f){const k=f.k,ser=(f.ser&&f.ser.length?f.ser:['Série 1']
   if(k=='hist'){for(let i=0;i<=n;i++)o+=T(L+i*cwid,top+ph+13,figFmt((+f.ini||0)+i*(+f.amp||1),2),10.5)}
   if(f.ex)o+=T(L+pw/2,H-9,f.ex,11.5,400);if(f.ey)o+=T(12,top+ph/2,f.ey,11.5,400,'middle',-90);
   return{o,bb}}
-function figInner(f){return f.t=='sol'?figInnerSol(f):f.t=='ret'?figInnerRet(f):f.t=='circ'?figInnerCirc(f):f.t=='cart'?figInnerCart(f):f.t=='tab'?figInnerTab(f):f.t=='graf'?figInnerGraf(f):figInnerPoly(f)}
+function figInner(f){return f.t=='fra'?figInnerFra(f):f.t=='rnum'?figInnerRnum(f):f.t=='mal'?figInnerMal(f):f.t=='sol'?figInnerSol(f):f.t=='ret'?figInnerRet(f):f.t=='circ'?figInnerCirc(f):f.t=='cart'?figInnerCart(f):f.t=='tab'?figInnerTab(f):f.t=='graf'?figInnerGraf(f):figInnerPoly(f)}
 function figSvg(f,maxW){const{o,bb}=figInner(f),m=6,x=bb[0]-m,y=bb[1]-m,w=bb[2]-bb[0]+2*m,h=bb[3]-bb[1]+2*m;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" width="${Math.round(w)}" height="${Math.round(h)}" style="max-width:${Math.min(maxW||1e9,Math.round(w))}px;width:100%;height:auto;display:block;background:#fff" role="img" aria-label="Figura">${o}</svg>`}
 /* ---------- Imagens externas: guardadas na planilha e buscadas sob demanda ---------- */
@@ -264,7 +264,7 @@ async function figImgCarrega(lista){const ids=new Set();(lista||[]).forEach(x=>{
 /* absoluto = true na prova (a largura é controlada por quem chama); no editor a imagem usa a largura escolhida */
 function figHtml(f,maxW,absoluto){if(typeof f=='string'){try{f=JSON.parse(f)}catch(e){return ''}}
   if(f&&f.t=='img')return FIMG[f.id]?`<img src="${FIMG[f.id]}" alt="Imagem" style="display:block;width:${absoluto?100:(f.w||70)}%;height:auto;background:#fff">`:'<div style="height:60px;background:#eee;color:#888;font:11px sans-serif;display:flex;align-items:center;justify-content:center">imagem não carregada</div>';
-  return f&&['poly','circ','cart','tab','graf','sol','ret'].includes(f.t)?figSvg(f,maxW):''}
+  return f&&['poly','circ','cart','tab','graf','sol','ret','fra','rnum','mal'].includes(f.t)?figSvg(f,maxW):''}
 
 /* ---------- Sólidos (perspectiva simples, medidas digitadas) ---------- */
 const FG_SOL={'Paralelepípedo':[['a','Largura',6],['b','Profundidade',4],['c','Altura',3]],'Prisma triangular':[['a','Cateto da base',4],['c','Outro cateto',3],['b','Altura do prisma',6]],'Pirâmide quadrangular':[['a','Lado da base',5],['h','Altura',6]],'Cilindro':[['r','Raio',3],['h','Altura',6]],'Cone':[['r','Raio',3],['h','Altura',6]],'Esfera':[['r','Raio',4]]};
@@ -338,3 +338,90 @@ function figInnerRet(f){const bb=[1e9,1e9,-1e9,-1e9];let o='';const un=f.un===un
     const u1=ang(a1),u2=ang(a2),r=20;o+=`<path d="M${figN(P[0]+u1[0]*r)} ${figN(P[1]+u1[1]*r)}A${r} ${r} 0 0 ${(u1[0]*u2[1]-u1[1]*u2[0])>0?1:0} ${figN(P[0]+u2[0]*r)} ${figN(P[1]+u2[1]*r)}" fill="none" stroke="#111" stroke-width="1.3"/>`;
     const bx=u1[0]+u2[0],by=u1[1]+u2[1],bl=Math.hypot(bx,by)||1,d=r+10+(v<40?(40-v)*.6:0);T(P[0]+bx/bl*d,P[1]+by/bl*d,a.txt||figFm(v)+'°',12.5,400)});
   return{o,bb}}
+
+/* ---------- Frações, reta numérica e malha quadriculada ---------- */
+const figW=(s,z)=>String(s).length*z*.58,figPS=a=>a.map(p=>figN(p[0])+','+figN(p[1])).join(' ');
+function figFracS(bb,x,y,nu,de,z){const w=Math.max(figW(nu,z),figW(de,z))+8;let o=figTxt(bb,x,y-z*.62,nu,z,400);o+=`<line x1="${figN(x-w/2)}" y1="${figN(y)}" x2="${figN(x+w/2)}" y2="${figN(y)}" stroke="#111" stroke-width="1.3"/>`;figExt(bb,x,y,w/2,1);o+=figTxt(bb,x,y+z*.7,de,z,400);return{o,w}}
+/* raiz desenhada como traço único: sinal e barra ligados, com largura medida pelo radicando */
+function figRadS(bb,x,y,k,m,z,suf){const tw=figW(m,z),kw=k>1?figW(k,z)+2:0,sw=suf?figW(suf,z)+4:0,all=kw+z*.78+tw+3+sw,xs=x-all/2,rx=xs+kw;let o='';
+  if(k>1)o+=figTxt(bb,xs+kw/2-1,y,k,z,400);
+  o+=`<polyline points="${figPS([[rx,y+z*.08],[rx+z*.14,y-z*.04],[rx+z*.34,y+z*.5],[rx+z*.62,y-z*.6],[rx+z*.74+tw+2,y-z*.6]])}" fill="none" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>`;figExt(bb,rx,y,all/2,z);
+  o+=figTxt(bb,rx+z*.74+tw/2,y,m,z,400);if(suf)o+=figTxt(bb,rx+z*.74+tw+5+figW(suf,z)/2,y,suf,z,400);return o}
+function figSimp(n){let k=1;for(let f=Math.floor(Math.sqrt(n));f>1;f--)if(n%(f*f)==0){k=f;break}return[k,n/(k*k)]}
+/* texto que aceita raiz ("2√5 u") */
+function figLabS(bb,x,y,t,z){const m=String(t).match(/^(\d*)\s*√\s*(\d+)\s*(.*)$/);return m?figRadS(bb,x,y,m[1]?+m[1]:1,+m[2],z,m[3]):figTxt(bb,x,y,t,z,400)}
+/* valor: inteiro, decimal, fração, número misto, raiz ou π */
+function figValS(bb,x,y,s,z){s=String(s).trim().replace(/-/g,'−');let m;
+  if(m=s.match(/^(−?\d+)\s+(\S+)\s*\/\s*(\S+)$/)){const f=figFracS(bb,x+10,y,m[2],m[3],z);return figTxt(bb,x+10-f.w/2-6-figW(m[1],z)/2,y,m[1],z,400)+f.o}
+  if(m=s.match(/^(−?)\s*(\S+)\s*\/\s*(\S+)$/)){const f=figFracS(bb,x+(m[1]?6:0),y,m[2],m[3],z);return f.o+(m[1]?figTxt(bb,x+6-f.w/2-5,y,'−',z,400):'')}
+  if(m=s.match(/^(−?)\s*√\s*(\d+)$/)){const sg=m[1]?z*.7:0,all=z*.78+figW(m[2],z)+3,xs=x-(sg+all)/2;return(m[1]?figTxt(bb,xs+sg/2,y,'−',z,400):'')+figRadS(bb,xs+sg+all/2,y,1,m[2],z,'')}
+  return figTxt(bb,x,y,s.replace('.',','),z,400)}
+function figVal(s){s=String(s).trim().replace(/−/g,'-');if(!s)return NaN;let m=s.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);if(m)return(m[1]?-1:1)*(+m[2]+m[3]/m[4]);
+  const e=s.replace(/π/g,'pi').replace(/√\s*(\d+(?:[.,]\d+)?)/g,'sqrt($1)'),fn=figExpr(e);if(!fn)return NaN;try{const v=fn(0);return isFinite(v)?v:NaN}catch(x){return NaN}}
+const figGcd=(a,b)=>b?figGcd(b,a%b):a,figPt=x=>String(Math.round(x*100)/100).replace('.',',').replace('-','−');
+
+/* --- Fração --- */
+function figNovaFra(){return{t:'fra',f:'bar',n:8,k:3,lab:'frac',txt:'',st:'g',man:{},w:90}}
+function figFraOn(f,fi,i){const key=fi+'.'+i;return f.man&&key in f.man?!!f.man[key]:(fi*f.n+i<f.k)}
+function figFraCount(f){const m=figFraM(f);let c=0;if(f.f=='bol'){for(let i=0;i<f.n;i++)if(figFraOn(f,0,i))c++;return c}for(let a=0;a<m;a++)for(let i=0;i<f.n;i++)if(figFraOn(f,a,i))c++;return c}
+function figFraM(f){return f.f=='bol'?1:Math.min(4,Math.max(1,Math.ceil(f.k/f.n)))}
+function figInnerFra(f){const n=Math.max(1,Math.min(12,f.n|0)),m=figFraM(f),bb=[1e9,1e9,-1e9,-1e9],W=360,fl=f.st=='p'?'#111':f.st=='h'?'url(#hc)':'#cfcfcf';let o='<defs><pattern id="hc" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#111" stroke-width="1.3"/></pattern></defs>',y=14;
+  const part=(tag,at,fi,i)=>{o+=`<${tag} ${at} fill="${figFraOn(f,fi,i)?fl:'#fff'}" stroke="#111" stroke-width="1.5" data-f="${fi}" data-i="${i}"/>`};
+  if(f.f=='bar'){for(let a=0;a<m;a++){const pw=300/n;for(let i=0;i<n;i++){part('rect',`x="${figN(30+i*pw)}" y="${y}" width="${figN(pw)}" height="34"`,a,i);figExt(bb,30+i*pw+pw/2,y+17,pw/2,17)}y+=48}}
+  else if(f.f=='cir'){const per=3,r=48;for(let a=0;a<m;a++){const row=Math.floor(a/per),col=a%per,cnt=Math.min(per,m-row*per),cx=W/2+(col-(cnt-1)/2)*112,cy=y+r+row*(2*r+14);figExt(bb,cx,cy,r,r);
+    for(let i=0;i<n;i++){const a0=-Math.PI/2+i*2*Math.PI/n,a1=-Math.PI/2+(i+1)*2*Math.PI/n;if(n==1)part('circle',`cx="${figN(cx)}" cy="${figN(cy)}" r="${r}"`,a,i);else part('path',`d="M${figN(cx)} ${figN(cy)}L${figN(cx+r*Math.cos(a0))} ${figN(cy+r*Math.sin(a0))}A${r} ${r} 0 ${(a1-a0)>Math.PI?1:0} 1 ${figN(cx+r*Math.cos(a1))} ${figN(cy+r*Math.sin(a1))}Z"`,a,i)}}y+=Math.ceil(m/per)*(2*r+14)}
+  else if(f.f=='gra'){let c=1,rr=n;for(let q=1;q*q<=n;q++)if(n%q==0){c=n/q;rr=q}const cw=Math.min(110/Math.max(c,rr),34),gw=c*cw,gh=rr*cw,per=3;
+    for(let a=0;a<m;a++){const row=Math.floor(a/per),col=a%per,cnt=Math.min(per,m-row*per),gx=W/2+(col-(cnt-1)/2)*(gw+22)-gw/2,gy=y+row*(gh+14);figExt(bb,gx+gw/2,gy+gh/2,gw/2,gh/2);for(let i=0;i<n;i++)part('rect',`x="${figN(gx+(i%c)*cw)}" y="${figN(gy+Math.floor(i/c)*cw)}" width="${figN(cw)}" height="${figN(cw)}"`,a,i)}y+=Math.ceil(m/per)*(gh+14)}
+  else{const pr=6,rd=14;for(let i=0;i<n;i++){const row=Math.floor(i/pr),col=i%pr,cnt=Math.min(pr,n-row*pr),cx=W/2+(col-(cnt-1)/2)*38,cy=y+rd+row*38;part('circle',`cx="${figN(cx)}" cy="${figN(cy)}" r="${rd}"`,0,i);figExt(bb,cx,cy,rd,rd)}y+=Math.ceil(n/pr)*38}
+  const cnt=figFraCount(f),cu=String(f.txt||'').trim();
+  if(f.lab!='no'||cu){y+=26;const x=W/2;let mm;
+    if(cu){if(mm=cu.match(/^(\d+)\s+(\S+)\s*\/\s*(\S+)$/)){const r=figFracS(bb,x+10,y,mm[2],mm[3],22);o+=r.o+figTxt(bb,x+10-r.w/2-8-figW(mm[1],22)/2,y,mm[1],22,400)}else if(mm=cu.match(/^(\S+)\s*\/\s*(\S+)$/))o+=figFracS(bb,x,y,mm[1],mm[2],22).o;else o+=figTxt(bb,x,y,cu,22,400)}
+    else if(f.lab=='mix'&&cnt>=n){const wh=Math.floor(cnt/n),rm=cnt%n;if(rm==0)o+=figTxt(bb,x,y,wh,22,400);else{const r=figFracS(bb,x+10,y,rm,n,22);o+=r.o+figTxt(bb,x+10-r.w/2-8-figW(wh,22)/2,y,wh,22,400)}}
+    else o+=figFracS(bb,x,y,cnt,n,22).o;y+=26}
+  figExt(bb,W/2,y,W/2,4);bb[0]=Math.min(bb[0],0);bb[2]=Math.max(bb[2],W);bb[1]=Math.min(bb[1],0);return{o,bb}}
+
+/* --- Reta numérica --- */
+function figNovaRnum(){return{t:'rnum',a:0,b:4,d:4,m:'int',sp:true,sa:true,pts:[{n:'A',v:'3/4',s:1},{n:'B',v:'√2',s:1},{n:'C',v:'π',s:1}],w:100}}
+function figInnerRnum(f){const bb=[1e9,1e9,-1e9,-1e9],a=+f.a,b=+f.b,d=Math.max(1,Math.min(12,f.d|0)),x0=34,x1=326,L=x1-x0,u=L/(b-a),X=v=>x0+(v-a)*u,y0=100,nt=Math.round((b-a)*d),sp=L/nt,mm=f.m;let o='',step=1;while(sp*step<30&&mm!='int')step++;
+  const ln=(p,q,w)=>{o+=`<line x1="${figN(p[0])}" y1="${figN(p[1])}" x2="${figN(q[0])}" y2="${figN(q[1])}" stroke="#111" stroke-width="${w}"/>`;figExt(bb,p[0],p[1],1,1);figExt(bb,q[0],q[1],1,1)};
+  ln([x0-14,y0],[x1+14,y0],1.6);if(f.sa)[[x1+14,1],[x0-14,-1]].forEach(([x,s])=>{o+=`<path d="M${x} ${y0}L${x-s*8} ${y0-4}L${x-s*8} ${y0+4}Z" fill="#111"/>`});
+  for(let i=0;i<=nt;i++){const v=a+i/d,x=X(v),big=i%d==0;ln([x,y0-(big?7:4)],[x,y0+(big?7:4)],big?1.5:1.1);
+    const show=mm=='int'?big:mm=='no'?false:i%step==0;if(!show)continue;const ty=y0+26;
+    if(mm=='int')o+=figTxt(bb,x,ty,figPt(v),13,400);else if(mm=='dc')o+=figTxt(bb,x,ty,figPt(v),12,400);
+    else{let num=Math.round(v*d),de=d;if(f.sp){const g=num==0?de:figGcd(Math.abs(num),de);num/=g;de/=g}if(de==1)o+=figTxt(bb,x,ty,String(num).replace('-','−'),13,400);else o+=figFracS(bb,x,ty-2,String(num).replace('-','−'),de,12).o}}
+  const L2=[];(f.pts||[]).forEach(p=>{const v=figVal(p.v);if(!isFinite(v)||v<a||v>b)return;L2.push({p,x:X(v),lv:0})});L2.sort((p,q)=>p.x-q.x);for(let j=1;j<L2.length;j++)if(L2[j].x-L2[j-1].x<48&&L2[j-1].lv==0)L2[j].lv=1;
+  L2.forEach(q=>{o+=`<circle cx="${figN(q.x)}" cy="${y0}" r="4" fill="#111"/>`;o+=figTxt(bb,q.x,y0-18,q.p.n,15,600);if(q.p.s)o+=figValS(bb,q.x,y0-48-q.lv*34,q.p.v,15)});
+  bb[0]=Math.min(bb[0],0);bb[2]=Math.max(bb[2],360);bb[1]=Math.min(bb[1],10);bb[3]=Math.max(bb[3],y0+40);return{o,bb}}
+/* pontos de f.pts que não aparecem (fora do intervalo ou valor inválido) */
+function figRnumErros(f){return(f.pts||[]).filter(p=>{const v=figVal(p.v);return!isFinite(v)||v<+f.a||v>+f.b}).map(p=>p.n)}
+
+/* --- Malha quadriculada --- */
+function figNovaMal(){return{t:'mal',C:12,R:8,V:[[2,2],[8,2],[8,5],[2,5]],cl:true,shd:{},u:'u',nv:true,ms:true,lg:false,sl:[],w:90}}
+const FIG_TRI={a:[[0,0],[1,0],[0,1]],b:[[1,0],[1,1],[0,1]],c:[[0,0],[1,0],[1,1]],d:[[0,0],[1,1],[0,1]]};
+function figMalG(f){const C=Math.max(3,Math.min(20,f.C|0)),R=Math.max(3,Math.min(14,f.R|0)),cs=Math.min(320/C,230/R);return{C,R,cs,ox:(360-C*cs)/2,oy:10}}
+function figMalSide(a,b,u){const dx=Math.abs(b[0]-a[0]),dy=Math.abs(b[1]-a[1]),us=u?' '+u:'';if(!dx||!dy)return(dx+dy)+us;const n=dx*dx+dy*dy,s=Math.sqrt(n);if(Number.isInteger(s))return s+us;const q=figSimp(n);return(q[0]>1?q[0]:'')+'√'+q[1]+us}
+function figMalArea(V){let s=0;for(let i=0;i<V.length;i++){const a=V[i],b=V[(i+1)%V.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
+function figMalPint(f){let t=0;Object.values(f.shd||{}).forEach(c=>{if(c)t+=c.f?1:(c.a?.5:0)+(c.b?.5:0)+(c.c?.5:0)+(c.d?.5:0)});return t}
+/* conferência (só para o professor): área e perímetro da figura traçada */
+function figMalConf(f){const V=f.V||[],n=V.length,u=f.u||'u',p=figMalPint(f),ps=p?'Pintados: '+figFm(p)+' u.a.':'';
+  if(n<3||!f.cl)return n>=3?'Figura aberta: feche tocando no primeiro ponto. '+ps:(ps||'Toque nos cruzamentos para traçar a figura.');
+  let ints=0;const rads={};for(let i=0;i<n;i++){const a=V[i],b=V[(i+1)%n],dx=Math.abs(b[0]-a[0]),dy=Math.abs(b[1]-a[1]);if(!dx||!dy)ints+=dx+dy;else{const nn=dx*dx+dy*dy,s=Math.sqrt(nn);if(Number.isInteger(s))ints+=s;else{const q=figSimp(nn);rads[q[1]]=(rads[q[1]]||0)+q[0]}}}
+  let txt=ints?String(ints):'',num=ints;Object.keys(rads).forEach(m=>{txt+=(txt?' + ':'')+(rads[m]>1?rads[m]:'')+'√'+m;num+=rads[m]*Math.sqrt(+m)});
+  return 'Conferência: área '+figFm(figMalArea(V))+' u.a.; perímetro '+txt+' '+u+(Object.keys(rads).length?' ≈ '+figFm(num):'')+'.'+(ps?' '+ps:'')}
+function figInnerMal(f){const g=figMalG(f),{C,R,cs,ox,oy}=g,bb=[0,0,360,10],X=c=>ox+c*cs,Y=r=>oy+r*cs,V=f.V||[],n=V.length,u=f.u===undefined?'u':f.u;let o='';
+  Object.keys(f.shd||{}).forEach(k=>{const c=f.shd[k],p=k.split(',');if(!c||+p[0]>=C||+p[1]>=R)return;const x=X(+p[0]),y=Y(+p[1]);
+    if(c.f){o+=`<rect x="${figN(x)}" y="${figN(y)}" width="${figN(cs)}" height="${figN(cs)}" fill="#cfcfcf"/>`;return}
+    ['a','b','c','d'].forEach(t=>{if(c[t])o+=`<polygon points="${figPS(FIG_TRI[t].map(q=>[x+q[0]*cs,y+q[1]*cs]))}" fill="#cfcfcf"/>`});
+    if(c.a||c.b)o+=`<line x1="${figN(x)}" y1="${figN(y+cs)}" x2="${figN(x+cs)}" y2="${figN(y)}" stroke="#111" stroke-width="1.3"/>`;
+    if(c.c||c.d)o+=`<line x1="${figN(x)}" y1="${figN(y)}" x2="${figN(x+cs)}" y2="${figN(y+cs)}" stroke="#111" stroke-width="1.3"/>`});
+  for(let i=0;i<=C;i++)o+=`<line x1="${figN(X(i))}" y1="${figN(Y(0))}" x2="${figN(X(i))}" y2="${figN(Y(R))}" stroke="#8a8a8a" stroke-width=".7"/>`;
+  for(let j=0;j<=R;j++)o+=`<line x1="${figN(X(0))}" y1="${figN(Y(j))}" x2="${figN(X(C))}" y2="${figN(Y(j))}" stroke="#8a8a8a" stroke-width=".7"/>`;
+  figExt(bb,X(C/2),Y(R/2),C*cs/2,R*cs/2);
+  if(n>1)o+=`<${f.cl?'polygon':'polyline'} points="${figPS(V.map(p=>[X(p[0]),Y(p[1])]))}" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"/>`;
+  let cx=0,cy=0;V.forEach(p=>{cx+=X(p[0])/n;cy+=Y(p[1])/n});
+  V.forEach((p,i)=>{o+=`<circle cx="${figN(X(p[0]))}" cy="${figN(Y(p[1]))}" r="3.2" fill="#111"/>`;if(f.nv){const dx=X(p[0])-cx,dy=Y(p[1])-cy,d=Math.hypot(dx,dy)||1;o+=figTxt(bb,X(p[0])+dx/d*14,Y(p[1])+dy/d*14,'ABCDEFGHIJ'[i]||'',14,600)}});
+  if(f.cl&&f.ms)V.forEach((p,i)=>{const q=V[(i+1)%n],s=(f.sl||[])[i]||{},ver=s.ver===undefined?true:s.ver;if(!ver)return;const mx=(X(p[0])+X(q[0]))/2,my=(Y(p[1])+Y(q[1]))/2,dx=X(q[0])-X(p[0]),dy=Y(q[1])-Y(p[1]),l=Math.hypot(dx,dy)||1;let nx=dy/l,ny=-dx/l;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}o+=figLabS(bb,mx+nx*16,my+ny*14,s.txt||figMalSide(p,q,u),12.5)});
+  let h=Y(R)+8;
+  if(f.lg){o+=`<rect x="${figN(ox)}" y="${figN(h)}" width="14" height="14" fill="#cfcfcf" stroke="#111" stroke-width="1"/>`;o+=figTxt(bb,ox+22+figW('= 1 u.a.',12.5)/2,h+7,'= 1 u.a.',12.5,400)+figTxt(bb,ox+110+figW('1 '+(u||'u')+' = lado do quadradinho',12.5)/2,h+7,'1 '+(u||'u')+' = lado do quadradinho',12.5,400);h+=24;
+    if(Object.values(f.shd||{}).some(c=>c&&!c.f&&(c.a||c.b||c.c||c.d))){o+=`<polygon points="${figPS([[ox,h+14],[ox+14,h+14],[ox+14,h]])}" fill="#cfcfcf" stroke="#111" stroke-width="1"/><polygon points="${figPS([[ox,h+14],[ox+14,h],[ox,h]])}" fill="#fff" stroke="#111" stroke-width="1"/>`+figTxt(bb,ox+22+figW('2 metades = 1 u.a.',12.5)/2,h+7,'2 metades = 1 u.a.',12.5,400);h+=24}}
+  figExt(bb,180,h,180,2);return{o,bb}}
