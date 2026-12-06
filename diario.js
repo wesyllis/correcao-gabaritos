@@ -17,6 +17,9 @@ async function diarioTela(){if(!cfg.url)return conf();h('<p>Carregando…</p>','
   if(DG.ativo)try{DG.B=(await api('bimestres',{ano:DG.ativo.ano},false,true)).bimestres}catch{DG.B=[]}
   dgHub()}
 const dgCfgDe=(per,turma)=>{const b=DG.B.find(x=>x.periodo==per&&x.turma==turma);return b?b.config:null};
+function dgVistosHub(){const a=DG.ativo,L=[];
+  a.per.forEach((_,j)=>{const c=dgCfgDe(j+1,DG.turma);if(!c)return;c.notas.forEach((n,k)=>(n.partes||[]).forEach((p,q)=>{if(n.tipo=='som'&&p.t=='vistos')L.push(`<button class="g al" type=button onclick="vistosTela(${j+1},'${k}.${q}')"><span>${dgNomeP(a,j)} · ${esc(p.nome)} <small class=f11>${esc(n.nome)}</small></span><span>›</span></button>`)}))});
+  return L.length?`<label class=f1>Vistos</label>${L.join('')}`:''}
 function dgHub(){const a=DG.ativo,T=S.turmas||[];
   if(!a)return h(`${cabec('Diário','','irInicio()')}<p>Cadastre o ano letivo para montar os bimestres.</p><button onclick="anoTela()">Ano letivo</button>
     <button class=g onclick="irNotas()">Notas por simulado</button>`,'diario');
@@ -24,8 +27,9 @@ function dgHub(){const a=DG.ativo,T=S.turmas||[];
   <label class=f1>Turma</label><select onchange="setTurma(this.value);DG.turma=this.value;dgHub()">${T.map(t=>`<option ${t==DG.turma?'selected':''}>${esc(t)}</option>`).join('')}</select>
   <label class=f1>Períodos</label>
   ${a.per.map((p,j)=>{const c=dgCfgDe(j+1,DG.turma);return `<button class="g al" onclick="dgGuia(${j+1})"><span>${dgNomeP(a,j)}${p.i?` <small class=f11>${dgFd(p.i)} a ${dgFd(p.f)}</small>`:''}</span><span>${c?c.notas.length+' notas · editar ›':'montar ›'}</span></button>`}).join('')}
+  ${dgVistosHub()}
   <label class=f1>Outros</label><button class="g al" onclick="irNotas()"><span>Notas por simulado</span><span>›</span></button>
-  <small class=f11>Montar o período define como você avalia: as notas, a média e a recuperação. Vistos e lançamento de notas vêm nas próximas etapas.</small>`,'diario')}
+  <small class=f11>Montar o período define como você avalia: as notas, a média e a recuperação. O lançamento de notas vem na próxima etapa.</small>`,'diario')}
 /* ---------- guia ---------- */
 function dgGuia(per){const a=DG.ativo;DG.per=per;DG.p=0;DG.sel=0;DG.turmas=[DG.turma];
   const c=dgCfgDe(per,DG.turma);DG.novo=!c;DG.cfg=c?JSON.parse(JSON.stringify(c)):dgCfgPadrao();dgDes()}
