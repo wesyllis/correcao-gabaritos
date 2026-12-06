@@ -207,9 +207,10 @@ function tema(){aplicaTema(document.documentElement.dataset.tema=='escuro'?'clar
 aplicaTema(document.documentElement.dataset.tema||'escuro');
 let cfg=JSON.parse(LS.cfg||'{}'),S={tipo:'A',gab:[],cont:0};
 const msg=t=>{const e=$('#t');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',4000)};
+let ULT='rede';const sn=()=>({rede:'Sem internet',tempo:'Servidor demorou demais',script:'Apps Script com erro'})[ULT];
 async function api(acao,p={},post,quieto){p={...p,acao,chave:cfg.chave};let j;const c=new AbortController(),tm=setTimeout(()=>c.abort(),20000);
   try{const r=post?await fetch(cfg.url,{method:'POST',body:JSON.stringify(p),signal:c.signal}):await fetch(cfg.url+'?'+new URLSearchParams(p),{signal:c.signal});j=await r.json()}
-  catch(e){const x=new Error('Sem conexão');x.rede=true;if(!quieto)msg('Sem conexão com a internet.');throw x}finally{clearTimeout(tm)}
+  catch(e){const x=new Error('Sem conexão');x.rede=true;ULT=e&&e.name=='AbortError'?'tempo':e&&e.name=='SyntaxError'?'script':'rede';if(!quieto)msg(e&&e.name=='AbortError'?'O servidor demorou demais para responder. Tente de novo.':e&&e.name=='SyntaxError'?'O Apps Script respondeu com erro. Confira se o Extras.gs foi colado inteiro e implantado como Nova versão.':'Sem conexão com a internet.');throw x}finally{clearTimeout(tm)}
   if(!j.ok){msg('Erro: '+j.erro);throw new Error(j.erro)}return j}
 
 /* ---------- Leitor de bolhas (geometria do bloco 10x4: pontos relativos ao centro do quadrado superior esquerdo) ---------- */
@@ -268,7 +269,7 @@ function conf(){const novo=!cfg.url;h(`${novo?`<div class=hero>${IC.logo}<div cl
 async function salvaCfg(){const o=cfg;cfg={url:$('#u').value.trim(),chave:$('#k').value.trim()};
   try{const j=await api('ping');LS.cfg=JSON.stringify(cfg);msg('Conectado: '+j.planilha);inicio()}catch{cfg=o}}
 async function home(){if(!cfg.url)return conf();h('<p>Carregando…</p>');
-  try{const[t,s]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=s.simulados;if(t.cache||s.cache)msg('Sem internet: usando dados guardados.')}catch{return conf()}
+  try{const[t,s]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=s.simulados;if(t.cache||s.cache)msg(sn()+': usando dados guardados.')}catch{return conf()}
   if(!S.turmas.length||!S.sims.length)return h(`<h1>Vamos começar</h1><p>Para corrigir, o Syntese precisa de ${!S.turmas.length?'uma turma com alunos':''}${!S.turmas.length&&!S.sims.length?' e ':''}${!S.sims.length?'um gabarito':''}.</p>${!S.turmas.length?'<button onclick=turmasTela()>Cadastrar turma e alunos</button>':''}${!S.sims.length?`<button class="${S.turmas.length?'':'g'}" onclick=gabNovo()>Cadastrar gabarito</button>`:''}<button class=g onclick=home()>Tentar de novo</button>`,'corrigir');
   h(`<h1 class=ti>${IC.logo}<span>syntese</span></h1><small style="margin:-8px 0 6px">Soluções para docentes</small><div id=pb>${pend()}</div><label>Turma</label><select id=tu onchange="setTurma(this.value)">${S.turmas.map(x=>`<option ${x==turmaAtiva()?'selected':''}>${x}</option>`).join('')}</select>
   <label>Simulado</label><select id=si onchange=tipos()>${S.sims.map(x=>`<option>${x.simulado}</option>`).join('')}</select>
@@ -350,7 +351,7 @@ const pend=()=>FILA.length?`<button class=g onclick=filaTela()>${FILA.length} no
 const atualizaPend=()=>{const e=$('#pb');if(e)e.innerHTML=pend();if(NAVA)navAtivo(NAVA)};
 async function lerC(acao,p={}){const k='c:'+(cfg.url||'').slice(-24)+':'+acao+':'+JSON.stringify(p);
   try{const j=await api(acao,p,0,1);try{LS[k]=JSON.stringify(j)}catch(e){}return j}
-  catch(e){if(e.rede){if(LS[k]){const j=JSON.parse(LS[k]);j.cache=true;return j}msg('Sem internet e sem dados guardados. Abra o app com internet ao menos uma vez.')}throw e}}
+  catch(e){if(e.rede){if(LS[k]){const j=JSON.parse(LS[k]);j.cache=true;return j}msg(sn()+' e sem dados guardados.'+(ULT=='script'?' Confira o Extras.gs no Apps Script.':' Abra o app com internet ao menos uma vez.'))}throw e}}
 function enfileira(id){const a=S.L.find(x=>x.id==id),g=S.gab.find(x=>x.tipo==S.tipo),nm=a?a.nome:id;
   FILA=FILA.filter(q=>!(q.sim==S.sim&&q.id==id));
   FILA.push({sim:S.sim,tipo:S.tipo,id,nome:nm,resp:S.r.resp.map(l=>l||'.').join(''),esp:Math.round(nota(g)/g.questoes*g.notaMax*100)/100});
@@ -431,7 +432,7 @@ function lazy(m,fns){fns.forEach(f=>{const st=function(...a){return carrega(m).t
 lazy('aulas',['aulasTela','aulaEnviada']);lazy('alunos',['alunosTela']);lazy('escola',['escolaTela']);lazy('ano',['anoTela']);lazy('diario',['diarioTela']);lazy('questoes',['qEd']);lazy('avaliacoes',['avalLista']);
 /* Início: painel da turma */
 async function inicio(){if(!cfg.url)return conf();h('<p>Carregando…</p>','inicio');
-  try{const[t,sm]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=sm.simulados;if(t.cache||sm.cache)msg('Sem internet: usando dados guardados.')}catch{return conf()}
+  try{const[t,sm]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=sm.simulados;if(t.cache||sm.cache)msg(sn()+': usando dados guardados.')}catch{return conf()}
   const cab=`<div class=ih><button class=mn type=button aria-label="Menu" onclick=gaveta()>${TI('menu-2',20)}</button>${LG(22)}<span class=wm2>syntese</span></div><small class=sl2>Soluções para docentes</small><div class=dh><span>Início</span><span>${hojeExt()}</span></div>`;
   if(!S.turmas.length)return h(`${cab}<p>Para começar, cadastre uma turma com alunos.</p><button onclick=turmasTela()>Cadastrar turma e alunos</button>`,'inicio');
   const tu=turmaAtiva();let al=null,au=null;
