@@ -425,11 +425,11 @@ function pickData(v,cb,limpa){const ov=document.createElement('div'),sh=document
     sh.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;ov.remove();if(a=='h')cb(hoje());if(a=='l')cb('')})};
   des();ov.appendChild(sh);document.body.appendChild(ov)}
 /* telas em arquivos separados, carregados só quando usadas */
-const MODS={aulas:['js/aulas.js','aulas.js'],alunos:['js/alunos.js','alunos.js'],questoes:['js/questoes.js','questoes.js'],figuras:['js/figuras.js','figuras.js'],prova:['js/prova.js','prova.js'],avaliacoes:['js/avaliacoes.js','avaliacoes.js'],escola:['js/escola.js','escola.js'],ano:['js/ano.js','ano.js'],diario:['js/diario.js','diario.js'],vistos:['js/vistos.js','vistos.js']},MOD={};
+const MODS={aulas:['js/aulas.js','aulas.js'],alunos:['js/alunos.js','alunos.js'],questoes:['js/questoes.js','questoes.js'],figuras:['js/figuras.js','figuras.js'],prova:['js/prova.js','prova.js'],avaliacoes:['js/avaliacoes.js','avaliacoes.js'],escola:['js/escola.js','escola.js'],ano:['js/ano.js','ano.js'],diario:['js/diario.js','diario.js'],vistos:['js/vistos.js','vistos.js'],lanc:['js/lanc.js','lanc.js']},MOD={};
 function carrega(m,quieto){return MOD[m]||(MOD[m]=new Promise((ok,no)=>{const C=MODS[m],t=i=>{const sc=document.createElement('script');sc.src=C[i];sc.onload=ok;
   sc.onerror=()=>{sc.remove();if(i+1<C.length)return t(i+1);delete MOD[m];if(!quieto)msg('Não encontrei o arquivo '+C[0]+' no site. Confira se ele foi enviado ao GitHub, na pasta js.');no(new Error('módulo '+m))};document.head.appendChild(sc)};t(0)}))}
 function lazy(m,fns){fns.forEach(f=>{const st=function(...a){return carrega(m).then(()=>{if(window[f]===st){msg('A tela não carregou direito. Atualize a página.');return}return window[f](...a)},()=>{})};window[f]=st})}
-lazy('aulas',['aulasTela','aulaEnviada']);lazy('alunos',['alunosTela']);lazy('escola',['escolaTela']);lazy('ano',['anoTela']);lazy('diario',['diarioTela']);lazy('vistos',['vistosTela']);lazy('questoes',['qEd']);lazy('avaliacoes',['avalLista']);
+lazy('aulas',['aulasTela','aulaEnviada']);lazy('alunos',['alunosTela']);lazy('escola',['escolaTela']);lazy('ano',['anoTela']);lazy('diario',['diarioTela']);lazy('vistos',['vistosTela']);lazy('lanc',['lancTela']);lazy('questoes',['qEd']);lazy('avaliacoes',['avalLista']);
 /* Início: painel da turma */
 async function inicio(){if(!cfg.url)return conf();h('<p>Carregando…</p>','inicio');
   try{const[t,sm]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=sm.simulados;if(t.cache||sm.cache)msg(sn()+': usando dados guardados.')}catch{return conf()}
@@ -678,6 +678,7 @@ let EXT={};
 addEventListener('message',e=>{const m=e.data;if(e.source!==window||e.origin!==location.origin||!m||typeof m!='object')return;
   if(m.tipo=='syntese-pong'){EXT[m.extensao]=m.versao;expMarca()}
   else if(m.tipo=='syntese-aulas-resultado')aulaEnviada(m);
+  else if(m.tipo=='syntese-bimestre-resultado'){if(typeof lcEnviado=='function')lcEnviado(m)}
   else if(m.tipo=='syntese-notas-resultado')msg(m.ok?m.recebidas+' nota(s) enviada(s). Abra a extensão na página de notas da plataforma e clique em Carregar notas.':'Erro no envio: '+m.erro)});
 const pingExt=()=>postMessage({tipo:'syntese-ping'},location.origin);
 function expMarca(){const e=$('#exs');if(e)e.textContent=EXT.notas?'Lançador de Notas detectado (versão '+EXT.notas+').':'Lançador de Notas não detectado. Ele funciona no Chrome do computador, com a extensão instalada.'}
