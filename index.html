@@ -446,17 +446,18 @@ async function inicio(){if(!cfg.url)return conf();h('<p>Carregando…</p>','inic
   <div class=ig>${TL.map(([i,n,l,f])=>`<button class=tl type=button onclick="${f}">${TI(i,20)}<b>${n}</b><span>${l}</span></button>`).join('')}</div>`,'inicio');
   $('#app').classList.add('ini','wide')}
 /* ---------- Resultados ---------- */
+let FIL=null;const simsF=()=>FIL?S.sims.filter(x=>FIL.includes(x.simulado)):S.sims;
 let REL={turma:'',sim:'',ord:'erro',vis:'aluno',oa:'nome'};
 function irDiario(){cfg.url?diarioTela():conf()}
-function irNotas(){cfg.url?notasTela():conf()}
-function irRes(){if(NAVA!='res')cfg.url?relTela():conf()}
+function irNotas(){FIL=null;cfg.url?notasTela():conf()}
+function irRes(){FIL=null;if(NAVA!='res')cfg.url?relTela():conf()}
 async function relTela(){
   if(!S.turmas||!S.sims){try{const[t,s]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=s.simulados}catch{return}}
-  if(!S.sims.length)return h('<h1>Resultados</h1><p>Cadastre um gabarito e corrija algumas provas para ver os resultados.</p>','res');
+  if(!simsF().length)return h((FIL?cabec('Resultados','','dgBim()'):'<h1>Resultados</h1>')+(FIL?'<p>Nenhum simulado ligado a este bimestre. Escolha os simulados em Notas da turma.</p>':'<p>Cadastre um gabarito e corrija algumas provas para ver os resultados.</p>'),'res');
   if(!REL.ini){REL.ini=1;REL.turma=turmaAtiva()}
-  if(!S.sims.some(x=>x.simulado==REL.sim))REL.sim=S.sims[0].simulado;
-  h(`<h1>Resultados</h1><label>Turma</label><select onchange="REL.turma=this.value;relCarrega()"><option value="">Todas as turmas</option>${S.turmas.map(x=>`<option ${x==REL.turma?'selected':''}>${esc(x)}</option>`).join('')}</select>
-  <label>Simulado</label><select onchange="REL.sim=this.value;relCarrega()">${S.sims.map(x=>`<option ${x.simulado==REL.sim?'selected':''}>${esc(x.simulado)}</option>`).join('')}</select><div id=rr><p>Carregando…</p></div>`,'res');relCarrega()}
+  if(!simsF().some(x=>x.simulado==REL.sim))REL.sim=simsF()[0].simulado;
+  h(`${FIL?cabec('Resultados','Avaliações deste bimestre','dgBim()'):'<h1>Resultados</h1>'}<label>Turma</label><select onchange="REL.turma=this.value;relCarrega()"><option value="">Todas as turmas</option>${S.turmas.map(x=>`<option ${x==REL.turma?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <label>Simulado</label><select onchange="REL.sim=this.value;relCarrega()">${simsF().map(x=>`<option ${x.simulado==REL.sim?'selected':''}>${esc(x.simulado)}</option>`).join('')}</select><div id=rr><p>Carregando…</p></div>`,'res');relCarrega()}
 async function relCarrega(){let j,n;
   try{[j,n]=await Promise.all([lerC('relatorio',{simulado:REL.sim,turma:REL.turma}),lerC('notas',{simulado:REL.sim,turma:REL.turma})])}catch{const e=$('#rr');if(e)e.innerHTML='<p>Não foi possível carregar os resultados.</p>';return}
   REL.d=j;REL.n=n.notas;relDesenha()}
@@ -509,11 +510,12 @@ let NT={turma:'',sim:'',oa:'nome',A:[],N:[]},NE={};
 async function notasTela(){
   if(!S.turmas||!S.sims){try{const[t,s]=await Promise.all([lerC('turmas'),lerC('simulados')]);S.turmas=t.turmas;S.sims=s.simulados}catch{return}}
   if(!S.turmas.length)return h('<h1>Notas</h1><p>Você ainda não tem turmas. Cadastre a turma e os alunos para começar.</p><button onclick=turmasTela()>Cadastrar turma e alunos</button>','notas');
+  if(FIL&&!simsF().length)return h(cabec('Avaliações realizadas','','dgBim()')+'<p>Nenhum simulado ligado a este bimestre. Escolha os simulados em Notas da turma.</p>','notas');
   if(!S.sims.length)return h('<h1>Notas</h1><p>Cadastre um gabarito e corrija algumas provas para ver as notas.</p><button onclick=gabNovo()>Cadastrar gabarito</button>','notas');
   if(!NT.ini){NT.ini=1;NT.turma=turmaAtiva()}
-  if(!S.sims.some(x=>x.simulado==NT.sim))NT.sim=S.sims[0].simulado;
-  h(`<h1>Notas</h1><label>Turma</label><select onchange="NT.turma=this.value;notasCarrega()"><option value="">Todas as turmas</option>${S.turmas.map(x=>`<option ${x==NT.turma?'selected':''}>${esc(x)}</option>`).join('')}</select>
-  <label>Simulado</label><select onchange="NT.sim=this.value;notasCarrega()">${S.sims.map(x=>`<option ${x.simulado==NT.sim?'selected':''}>${esc(x.simulado)}</option>`).join('')}</select><div id=nl><p>Carregando…</p></div>`,'notas');notasCarrega()}
+  if(!simsF().some(x=>x.simulado==NT.sim))NT.sim=simsF()[0].simulado;
+  h(`${FIL?cabec('Avaliações realizadas','Notas dos simulados deste bimestre','dgBim()'):'<h1>Notas</h1>'}<label>Turma</label><select onchange="NT.turma=this.value;notasCarrega()"><option value="">Todas as turmas</option>${S.turmas.map(x=>`<option ${x==NT.turma?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  <label>Simulado</label><select onchange="NT.sim=this.value;notasCarrega()">${simsF().map(x=>`<option ${x.simulado==NT.sim?'selected':''}>${esc(x.simulado)}</option>`).join('')}</select><div id=nl><p>Carregando…</p></div>`,'notas');notasCarrega()}
 async function notasCarrega(){let a,n;
   try{[a,n]=await Promise.all([lerC('alunosSit',{turma:NT.turma,simulado:NT.sim}).then(r=>({...r,alunos:r.alunos.filter(x=>!x.arq)})),lerC('notas',{simulado:NT.sim,turma:NT.turma})])}catch{const e=$('#nl');if(e)e.innerHTML='<p>Não foi possível carregar as notas.</p>';return}
   NT.A=a.alunos.map(x=>({...x}));NT.N=n.notas;
@@ -557,6 +559,7 @@ function xlsx(linhas){const col=i=>String.fromCharCode(65+i),x=t=>String(t).repl
    f('xl/_rels/workbook.xml.rels',`<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${N}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`),
    f('xl/worksheets/sheet1.xml',`<worksheet xmlns="${N}spreadsheetml/2006/main"><cols><col min="1" max="1" width="38" customWidth="1"/><col min="2" max="3" width="14" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`)])}
 const vir=n=>String(n).replace('.',',');
+const NOTA_CASAS=1,nf=(x,c)=>{c=c==null?NOTA_CASAS:c;const n=+x;return isNaN(n)?'':n.toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c})};
 function expDados(){const L=[...NT.A].sort((a,b)=>a.nome.localeCompare(b.nome));
   return{tit:NT.sim+(NT.turma?' - '+NT.turma:''),linhas:[['Nome','Turma','Nota'],...L.map(a=>[a.nome,a.turma||'',typeof a.nota=='number'?a.nota:''])]}}
 const expTxt=(sep,tit)=>{const d=expDados();return(tit?d.tit+'\n':'')+d.linhas.slice(1).map(r=>r[0]+sep+(r[2]===''?'sem nota':vir(r[2]))).join('\n')};

@@ -1,7 +1,7 @@
 /* Diário — etapa 3: vistos. Duas visões da mesma marcação: A (por atividade) e B (grade alunos × atividades).
    Dados de uma parte "vistos": {a:[{n,d}], m:{idAluno:"1011"}} (um caractere por atividade; 1 = fez). Aba Vistos, por ano+período+turma+parte. */
 const VS={per:1,parte:'0.0',pts:0,nome:'',alunos:[],d:{a:[],m:{}},modo:'A',at:0,st:'',tm:null,sujo:false};
-const vsF=x=>(Math.round(x*10)/10).toLocaleString('pt-BR');
+const vsF=x=>nf(x);
 const vsHoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const vsFd=v=>v?v.slice(5).split('-').reverse().join('/'):'';
 function vsCss(){if(document.getElementById('vscss'))return;const s=document.createElement('style');s.id='vscss';s.textContent=`
@@ -19,15 +19,15 @@ function vsCss(){if(document.getElementById('vscss'))return;const s=document.cre
 .vsc button.c{width:100%;min-width:44px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:var(--mu);font-size:16px}
 .vsc button.c.f{background:color-mix(in srgb,var(--pr) 16%,var(--ca));color:var(--pr)}
 .vsc td.t{min-width:56px;padding:0 6px}`;document.head.appendChild(s)}
-async function vistosTela(per,parte){vsCss();const A=DG.ativo,cf=dgCfgDe(per,DG.turma);if(!cf)return dgHub();
-  const [k,p]=parte.split('.').map(Number),pt=cf.notas[k]&&cf.notas[k].partes[p];if(!pt)return dgHub();
+async function vistosTela(per,parte){vsCss();const A=DG.ativo,cf=dgCfgDe(per,DG.turma);if(!cf)return dgBim();
+  const [k,p]=parte.split('.').map(Number),pt=cf.notas[k]&&cf.notas[k].partes[p];if(!pt)return dgBim();
   h('<p>Carregando…</p>','diario');
-  let al,vi;try{[al,vi]=await Promise.all([api('alunosSit',{turma:DG.turma}),api('vistos',{ano:A.ano,periodo:per,turma:DG.turma})])}catch{return dgHub()}
+  let al,vi;try{[al,vi]=await Promise.all([api('alunosSit',{turma:DG.turma}),api('vistos',{ano:A.ano,periodo:per,turma:DG.turma})])}catch{return dgBim()}
   VS.per=per;VS.parte=parte;VS.pts=+pt.p||0;VS.nome=pt.nome;VS.nota=cf.notas[k].nome;
   VS.alunos=al.alunos.filter(a=>!a.arq).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
   const r=vi.vistos.find(x=>x.parte==parte);VS.d=r?r.dados:{a:[],m:{}};if(!VS.d.a)VS.d.a=[];if(!VS.d.m)VS.d.m={};
   VS.alunos.forEach(a=>{VS.d.m[a.id]=(VS.d.m[a.id]||'').padEnd(VS.d.a.length,'0').slice(0,VS.d.a.length)});
-  VS.modo=LS.vsModo||(innerWidth>=900?'B':'A');VS.at=Math.max(0,VS.d.a.length-1);VS.st='';VS.sujo=false;vsDes()}
+  VS.modo=LS.vsModo||(matchMedia('(pointer:coarse)').matches?'A':'B');VS.at=Math.max(0,VS.d.a.length-1);VS.st='';VS.sujo=false;vsDes()}
 const vsFez=(a,j)=>(VS.d.m[a.id]||'')[j]=='1';
 const vsCnt=j=>VS.alunos.filter(a=>vsFez(a,j)).length;
 const vsNota=a=>VS.d.a.length?(VS.d.m[a.id]||'').split('').filter(c=>c=='1').length/VS.d.a.length*VS.pts:0;
@@ -62,4 +62,4 @@ async function vsSalva(){if(!VS.sujo)return;clearTimeout(VS.tm);const dados=JSON
   try{await api('salvarVistos',{ano:DG.ativo.ano,periodo:VS.per,turma:DG.turma,parte:VS.parte,dados},true,true);VS.st=VS.sujo?'Salvando…':'Salvo.'}
   catch{VS.sujo=true;VS.st='Não salvou. Toque em qualquer marcação para tentar de novo.'}
   const el=document.getElementById('vss');if(el)el.textContent=VS.st}
-async function vsSai(){if(VS.sujo)await vsSalva();dgHub()}
+async function vsSai(){if(VS.sujo)await vsSalva();dgDadosDe(VS.per).vis[VS.parte]=VS.d;dgRecalc();dgBim(VS.per,'Vistos')}
