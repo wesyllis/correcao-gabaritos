@@ -18,12 +18,12 @@ const dgCfgDe=(per,turma)=>{const b=DG.B.find(x=>x.periodo==per&&x.turma==turma)
 function dgCss(){if(document.getElementById('dgcss'))return;const s=document.createElement('style');s.id='dgcss';s.textContent=`
 .dgh{display:flex;align-items:center;gap:12px;margin:0 0 12px}.dgh svg{flex:none;color:var(--pr)}
 .dgg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
-.dgc{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%;height:auto;padding:12px;margin:0;min-width:0;background:var(--ca);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font-weight:400}
+.dgc{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;text-align:left;width:100%;height:auto;min-height:0;padding:10px 12px;margin:0;min-width:0;background:var(--ca);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font-weight:400}
 .dgc .tp{display:flex;align-items:center;gap:10px}
-.dgic{flex:none;width:40px;height:40px;border-radius:10px;background:var(--hi);color:var(--pr);display:flex;align-items:center;justify-content:center}
+.dgic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--hi);color:var(--pr);display:flex;align-items:center;justify-content:center}
 .dgc .tt{flex:1;min-width:0}.dgc .tt b{display:block;font-size:var(--fs-b);font-weight:600}.dgc .tt span{font-size:var(--fs-m);color:var(--mu)}
-.dgc .ch{flex:none;color:var(--mu)}
-.dgc .ft{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--bd);padding-top:10px}
+.dgc .dgch{flex:none;color:var(--mu)}
+.dgc .ft{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--bd);padding-top:8px}
 .dgc .ct{display:flex;align-items:center;gap:6px;font-size:var(--fs-s)}.dgc .ct svg{flex:none;color:var(--mu)}
 .dgbar{height:4px;border-radius:2px;background:var(--bd);overflow:hidden}.dgbar i{display:block;height:100%;background:var(--pr)}
 .dgs{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:var(--fs-m);padding:3px 9px;border-radius:12px;border:1px solid;white-space:nowrap}
@@ -36,7 +36,7 @@ function dgCss(){if(document.getElementById('dgcss'))return;const s=document.cre
 .dgwrap{position:relative}.dggear{position:absolute;right:0;top:0;width:38px;height:38px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;background:var(--ca);color:var(--tx);border:1px solid var(--bd)}
 .dgi{display:flex;align-items:center;gap:12px;text-align:left;width:100%;height:auto;padding:10px 12px;margin:0 0 8px;background:var(--ca);color:var(--tx);border:1px solid var(--bd);border-radius:10px;font-weight:400}
 .dgi .tx{flex:1;min-width:0}.dgi .tx b{display:block;font-size:var(--fs-b);font-weight:600}.dgi .tx span{font-size:var(--fs-m);color:var(--mu)}
-@media(max-width:559px){.dgc .tp{flex-direction:column;align-items:flex-start;gap:8px;position:relative}.dgc .tp .ch{position:absolute;top:0;right:0}.dgc .tt{width:100%}.dgic{width:34px;height:34px}.dgc{padding:10px}}
+@media(max-width:559px){.dgc .tp{flex-direction:column;align-items:flex-start;gap:8px;position:relative}.dgc .tp .dgch{position:absolute;top:0;right:0}.dgc .tt{width:100%}.dgic{width:34px;height:34px}.dgc{padding:10px}}
 @media(min-width:560px){.dgc .ft{flex-direction:row;align-items:center;justify-content:space-between}.dgc .dgs{align-self:auto}}`;document.head.appendChild(s)}
 const dgSvg=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const DI={cal:dgSvg('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/>'),
@@ -76,17 +76,21 @@ function dgHub(){const a=DG.ativo,T=S.turmas||[];
   if(!a)return h(`${cabec('Diário','','irInicio()')}<p>Cadastre o ano letivo para montar os bimestres.</p><button onclick="anoTela()">Ano letivo</button><button class=g onclick="irNotas()">Notas por simulado</button>`,'diario');
   h(`<div class=dgh>${DI.book}<div><h1 style="margin:0">Diário</h1><small class=f11>${esc((S.esc||{}).disciplina||'')}${(S.esc||{}).disciplina?' · ':''}ano letivo ${esc(a.ano)}</small></div></div>
   <label class=f1>Turma</label><select onchange="setTurma(this.value);diarioTela()">${T.map(t=>`<option ${t==DG.turma?'selected':''}>${esc(t)}</option>`).join('')}</select>
-  <div class=dgg>${a.per.map((p,j)=>{const s=dgStatus(j);return `<button class=dgc type=button onclick="dgBim(${j+1},'Notas')"><span class=tp><span class=dgic>${DI.cal}</span><span class=tt><b>${dgCap(dgNomeP(a,j))}</b><span>${p.i?dgFd(p.i)+' a '+dgFd(p.f):'Sem datas'}</span></span><span class=ch>${DI.ch}</span></span>
+  <div class=dgg>${a.per.map((p,j)=>{const s=dgStatus(j);return `<button class=dgc type=button onclick="dgBim(${j+1},'Notas')"><span class=tp><span class=dgic>${DI.cal}</span><span class=tt><b>${dgCap(dgNomeP(a,j))}</b><span>${p.i?dgFd(p.i)+' a '+dgFd(p.f):'Sem datas'}</span></span><span class=dgch>${DI.ch}</span></span>
     <span class=ft><span class=ct>${s.k=='mon'||s.k=='pen'||s.k=='fin'?'':DI.bars}<span>${s.c}</span></span><span class="dgs ${s.k}">${s.ic}${s.t}</span></span>${s.bar!=null?`<span class=dgbar><i style="width:${Math.round(s.bar*100)}%"></i></span>`:''}</button>`}).join('')}</div>
   <button class=g type=button onclick="msg('O resultado do ano (Final) vem em uma próxima etapa.')">Final · resultado do ano</button>
   <button class=g type=button onclick="irNotas()">Notas por simulado</button>`,'diario');$('#app').classList.add('wide')}
 /* ---------- bimestre com abas ---------- */
+function dgCab(per,aba){const a=DG.ativo,j=per-1,p=a.per[j],T=['Notas','Vistos','Avaliações','Resultados','Fechamento'],ir={Notas:`dgBim(${per},'Notas')`,Vistos:`dgBim(${per},'Vistos')`,'Avaliações':'dgAvals()',Resultados:'dgResult()',Fechamento:`dgBim(${per},'Fechamento')`};
+  return `<div class=dgwrap>${cabec(dgCap(dgNomeP(a,j)),esc((S.esc||{}).disciplina||'')+' · '+esc(DG.turma)+(p.i?' · '+dgFd(p.i)+' a '+dgFd(p.f):''),'dgHub()')}<button class="dggear" type=button aria-label="Preferências" title="Preferências" onclick="dgGuia(${per})">${DI.pre}</button></div><div class=dgtabs>${T.map(t=>`<button type=button class="${aba==t?'on':''}" onclick="${ir[t]}">${t}</button>`).join('')}</div>`}
+const dgPartesVistos=(cf)=>cf.notas.flatMap((n,k)=>(n.partes||[]).map((q,i)=>({k,i,q,n})).filter(y=>y.n.tipo=='som'&&y.q.t=='vistos'));
 function dgBim(per,aba){dgCss();if(per)DG.per=per;if(aba)DG.aba=aba;per=DG.per;const a=DG.ativo,j=per-1,p=a.per[j],cf=dgCfgDe(per,DG.turma);FIL=null;
-  const cab=`<div class=dgwrap>${cabec(dgCap(dgNomeP(a,j)),esc((S.esc||{}).disciplina||'')+' · '+esc(DG.turma)+(p.i?' · '+dgFd(p.i)+' a '+dgFd(p.f):''),'dgHub()')}<button class="dggear" type=button aria-label="Preferências" title="Preferências" onclick="dgGuia(${per})">${DI.pre}</button></div>`;
-  if(!cf)return h(`${cab}<div class=dgres style="background:var(--ca);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0 0 12px"><b>Este bimestre ainda não foi montado.</b><small class=f11 style="display:block">Defina as notas, a média e a recuperação para liberar as abas.</small></div><button type=button onclick="dgGuia(${per})">Montar bimestre</button>`,'diario');
-  const T=['Notas','Vistos','Avaliações','Resultados','Fechamento'],ir={Notas:`dgBim(${per},'Notas')`,Vistos:`dgBim(${per},'Vistos')`,'Avaliações':'dgAvals()',Resultados:'dgResult()',Fechamento:`dgBim(${per},'Fechamento')`};
+  if(!cf){const cab=`<div class=dgwrap>${cabec(dgCap(dgNomeP(a,j)),esc(DG.turma)+(p.i?' · '+dgFd(p.i)+' a '+dgFd(p.f):''),'dgHub()')}</div>`;
+    return h(`${cab}<div style="background:var(--ca);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0 0 12px"><b>Este bimestre ainda não foi montado.</b><small class=f11 style="display:block">Defina as notas, a média e a recuperação para liberar as abas.</small></div><button type=button onclick="dgGuia(${per})">Montar bimestre</button>`,'diario')}
+  dgRecalc();
+  if(DG.aba=='Vistos'){const L=dgPartesVistos(cf);if(L.length==1)return vistosTela(per,L[0].k+'.'+L[0].i)}
   let corpo='';if(DG.aba=='Vistos')corpo=dgVistosHtml();else if(DG.aba=='Fechamento')corpo=dgFechaHtml();else{DG.aba='Notas';lcPrep(per);corpo=`<div id=lcnotas>${lcAbaNotas()}</div>`}
-  h(`${cab}<div class=dgtabs>${T.map(t=>`<button type=button class="${DG.aba==t?'on':''}" onclick="${ir[t]}">${t}</button>`).join('')}</div>${corpo}`,'diario');$('#app').classList.add('wide')}
+  h(`${dgCab(per,DG.aba)}${corpo}`,'diario');$('#app').classList.add('wide')}
 const dgSimsPer=()=>[...new Set(Object.values(dgDadosDe(DG.per).d.sim||{}).filter(Boolean))];
 function dgAvals(){FIL=dgSimsPer();notasTela()}
 function dgResult(){FIL=dgSimsPer();relTela()}

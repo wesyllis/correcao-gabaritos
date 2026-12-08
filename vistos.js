@@ -19,10 +19,10 @@ function vsCss(){if(document.getElementById('vscss'))return;const s=document.cre
 .vsc button.c{width:100%;min-width:44px;height:44px;padding:0;margin:0;border:0;border-radius:0;background:transparent;color:var(--mu);font-size:16px}
 .vsc button.c.f{background:color-mix(in srgb,var(--pr) 16%,var(--ca));color:var(--pr)}
 .vsc td.t{min-width:56px;padding:0 6px}`;document.head.appendChild(s)}
-async function vistosTela(per,parte){vsCss();const A=DG.ativo,cf=dgCfgDe(per,DG.turma);if(!cf)return dgBim();
-  const [k,p]=parte.split('.').map(Number),pt=cf.notas[k]&&cf.notas[k].partes[p];if(!pt)return dgBim();
+async function vistosTela(per,parte){vsCss();const A=DG.ativo,cf=dgCfgDe(per,DG.turma);if(!cf){DG.aba='Notas';return dgBim()}
+  const [k,p]=parte.split('.').map(Number),pt=cf.notas[k]&&cf.notas[k].partes[p];if(!pt){DG.aba='Notas';return dgBim()}
   h('<p>Carregando…</p>','diario');
-  let al,vi;try{[al,vi]=await Promise.all([api('alunosSit',{turma:DG.turma}),api('vistos',{ano:A.ano,periodo:per,turma:DG.turma})])}catch{return dgBim()}
+  let al,vi;try{[al,vi]=await Promise.all([api('alunosSit',{turma:DG.turma}),api('vistos',{ano:A.ano,periodo:per,turma:DG.turma})])}catch{DG.aba='Notas';return dgBim()}
   VS.per=per;VS.parte=parte;VS.pts=+pt.p||0;VS.nome=pt.nome;VS.nota=cf.notas[k].nome;
   VS.alunos=al.alunos.filter(a=>!a.arq).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
   const r=vi.vistos.find(x=>x.parte==parte);VS.d=r?r.dados:{a:[],m:{}};if(!VS.d.a)VS.d.a=[];if(!VS.d.m)VS.d.m={};
@@ -43,7 +43,7 @@ function vsDes(){const T=VS.d.a.length,n=VS.alunos.length;let b='';
     ${VS.alunos.map((a,i)=>`<tr><td class=n><div>${esc(a.nome)}</div></td>${VS.d.a.map((x,j)=>`<td><button class="c ${vsFez(a,j)?'f':''}" type=button aria-label="${esc(a.nome)}, atividade ${j+1}" onclick="vsTg(${i},${j})">${vsFez(a,j)?'✓':'·'}</button></td>`).join('')}<td class=t>${vsF(vsNota(a))}</td></tr>`).join('')}
     <tr><td class=n style="color:var(--mu)">Fizeram</td>${VS.d.a.map((x,j)=>`<td class=t style="height:36px">${vsCnt(j)}</td>`).join('')}<td></td></tr></table></div><div class=br><button class=ob type=button onclick="vsNova()">+ Nova atividade</button></div>`}
   b+=`<small class=f11 id=vss>${esc(VS.st)}</small><small class=f11>Nota dos vistos: vistos feitos ÷ atividades × ${vsF(VS.pts)} pontos${T?'. Total de atividades: '+T+'.':'.'}</small>`;
-  h(`${cabec(VS.nome=='Vistos'?'Vistos':'Vistos · '+esc(VS.nome),esc(DG.turma)+' · '+dgNomeP(DG.ativo,VS.per-1)+' · vale '+vsF(VS.pts),'vsSai()')}${b}`,'diario')}
+  h(`${dgCab(VS.per,'Vistos')}<small class=f11>${esc(VS.nome)} · ${esc(VS.nota)} · vale ${vsF(VS.pts)}</small>${b}`,'diario');$('#app').classList.add('wide')}
 function vsRe(){const y=scrollY,sc=document.querySelector('.vsc'),x=sc?sc.scrollLeft:0;vsDes();scrollTo(0,y);const s2=document.querySelector('.vsc');if(s2)s2.scrollLeft=x}
 function vsModo(m){VS.modo=m;LS.vsModo=m;vsRe()}
 function vsTg(i,j){const a=VS.alunos[i],s=(VS.d.m[a.id]||'').split('');s[j]=s[j]=='1'?'0':'1';VS.d.m[a.id]=s.join('');vsMudou();vsRe()}
@@ -57,7 +57,7 @@ function vsAtiv(j){const x=VS.d.a[j];
 function vsExclui(j){if(!confirm('Excluir esta atividade? Os vistos marcados nela serão apagados.'))return;
   VS.d.a.splice(j,1);VS.alunos.forEach(a=>{const s=(VS.d.m[a.id]||'').split('');s.splice(j,1);VS.d.m[a.id]=s.join('')});VS.at=Math.max(0,Math.min(VS.at,VS.d.a.length-1));vsMudou();vsDes()}
 /* salvar (com espera curta; mostra o estado) */
-function vsMudou(){VS.sujo=true;VS.st='Salvando…';clearTimeout(VS.tm);VS.tm=setTimeout(vsSalva,1000)}
+function vsMudou(){dgDadosDe(VS.per).vis[VS.parte]=VS.d;VS.sujo=true;VS.st='Salvando…';clearTimeout(VS.tm);VS.tm=setTimeout(vsSalva,1000)}
 async function vsSalva(){if(!VS.sujo)return;clearTimeout(VS.tm);const dados=JSON.stringify(VS.d);VS.sujo=false;
   try{await api('salvarVistos',{ano:DG.ativo.ano,periodo:VS.per,turma:DG.turma,parte:VS.parte,dados},true,true);VS.st=VS.sujo?'Salvando…':'Salvo.'}
   catch{VS.sujo=true;VS.st='Não salvou. Toque em qualquer marcação para tentar de novo.'}
