@@ -37,9 +37,12 @@ function lcCss(){if(document.getElementById('lccss'))return;const s=document.cre
 .lcsit{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-m);padding:2px 8px;border-radius:10px;border:1px solid}
 .lcsit.ok{color:var(--pr);border-color:var(--pr)}.lcsit.no{color:#e06c6c;border-color:#e06c6c}
 .lcseg{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.lcseg button{flex:none;width:auto;margin:0;padding:7px 14px;background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400;font-size:var(--fs-b)}.lcseg button.on{background:var(--pr);color:var(--pt);border-color:var(--pr)}
-.lcsrc{display:flex;align-items:center;gap:8px;background:var(--ca);border:1px solid var(--bd);border-radius:10px;padding:6px 8px 6px 10px;margin:0 0 8px;min-height:44px}.lcsrc span{flex:1;min-width:0;font-size:var(--fs-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcsrc button{flex:none;width:auto;margin:0;padding:5px 12px;font-size:var(--fs-s);background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}
+.lcsrc{display:flex;align-items:center;gap:8px;background:var(--ca);border:1px solid var(--bd);border-radius:10px;padding:6px 8px 6px 10px;margin:0 0 8px;min-height:44px}.lcsrc span{flex:1;min-width:0;font-size:var(--fs-s);line-height:1.3}.lcsrc button{flex:none;width:auto;margin:0;padding:5px 12px;font-size:var(--fs-s);background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}
 .lcp .tg{display:flex;gap:6px;margin:6px 0}.lcp .tg button{flex:1;width:auto;margin:0;padding:6px 8px;font-size:var(--fs-s);background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}.lcp .tg button.on{background:var(--pr);color:var(--pt);border-color:var(--pr)}
 .lcp .rw2{border-top:1px solid var(--bd);padding:10px 0}
+.lcp .hd{display:flex;align-items:center;gap:8px;margin:0 0 10px}.lcp .hd b{flex:1;font-weight:600;font-size:var(--fs-b)}.lcp .hd button{flex:none;width:auto;margin:0;padding:4px 12px;background:var(--ca);color:var(--tx);border:1px solid var(--bd)}
+.lcp button.lcit{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}.lcp .lcit>span:first-child{flex:1;min-width:0}.lcp .lcit .a{display:block;font-size:var(--fs-b)}.lcp .lcit .b{display:block;font-size:var(--fs-s);color:var(--mu);margin-top:2px}
+.lcp .tg.gg button{padding:12px 8px;font-size:var(--fs-b)}.lcp .lb2{display:block;font-size:var(--fs-s);color:var(--mu);margin:10px 0 2px}
 .lcdk{display:none}.lcmb{display:block}
 @media(min-width:700px){.lckpi{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:1000px){.lcdk{display:block}.lcmb{display:none}.lcmain{grid-template-columns:minmax(0,1fr) 240px}}
@@ -53,6 +56,10 @@ const lcV=(a,k)=>{const x=(LC.d.v[a.id]||{})[k];return x==null?null:x};
 function lcSet(a,k,x){(LC.d.v[a.id]=LC.d.v[a.id]||{})[k]=x;if(x==null)delete LC.d.v[a.id][k]}
 const lcVis=(a,k,q)=>{const d=LC.vis[k+'.'+q];if(!d||!d.a||!d.a.length)return 0;const p=LC.cf.notas[k].partes[q],s=((d.m||{})[a.id]||'').split('').filter(c=>c=='1').length;return s/d.a.length*(+p.p||0)};
 const lcImp=(a,chave,mx)=>{const nm=LC.d.sim[chave],f=nm&&LC.foto[nm];return f&&f[a.id]!=null?f[a.id]*mx:null};
+const lcRv=(a,k)=>{const n=LC.cf.notas[k];return n.tipo=='dir'?lcVal(a,'r'+k,n.max,n.rf=='foto'):lcV(a,'r'+k)};
+const pcF=x=>(Math.round(x*10)/10).toLocaleString('pt-BR',{maximumFractionDigits:1});
+const lcDv=(a,c)=>{const v=lcV(a,c.key);return v==null?'':c.un=='pc'?pcF(v/c.mx*100):lcIv(v)};
+function lcFmtP(el){const t=el.value.replace('%','').replace(',','.').trim();if(t==='')return;const v=parseFloat(t);if(isNaN(v)||v<0){el.value='';return}el.value=pcF(v)}
 const lcVal=(a,chave,mx,foto)=>{const t=lcV(a,chave);if(t!=null)return t;return foto?lcImp(a,chave,mx):null};
 const lcAm=n=>n.max/(n.n-n.d);
 function lcCalc(a){const C=LC.cf,N=[],R=[],F=[];
@@ -63,7 +70,7 @@ function lcCalc(a){const C=LC.cf,N=[],R=[],F=[];
       const r=lcV(a,'r'+k);if(C.rec&&C.rec.dentro&&r!=null){const mi=vals.indexOf(Math.min(...vals));if(Math.min(am,r)>vals[mi])vals[mi]=Math.min(am,r)}
       v=vals.sort((x,y)=>y-x).slice(0,n.n-n.d).reduce((s,x)=>s+x,0)}
     v=Math.min(n.max,v);N.push(v);
-    const r=lcV(a,'r'+k);R.push(r);
+    const r=lcRv(a,k);R.push(r);
     F.push(!(n.tipo=='ava'&&C.rec&&C.rec.dentro)&&r!=null&&Math.min(n.max,r)>v?Math.min(n.max,r):v)});
   let m;if(C.regra=='soma')m=F.reduce((s,x)=>s+x,0);else if(C.regra=='pond'){const sp=C.notas.reduce((s,n)=>s+(+n.peso||1),0);m=F.reduce((s,x,k)=>s+x*(+C.notas[k].peso||1),0)/sp}else m=F.reduce((s,x)=>s+x,0)/F.length;
   return{N,R,F,m}}
@@ -76,11 +83,13 @@ function lcTem(a,k){const n=LC.cf.notas[k];
 function lcPrep(per){lcCss();const x=dgDadosDe(per);Object.assign(LC,{per,cf:dgCfgDe(per,DG.turma),alunos:DG.alunos,d:x.d,vis:x.vis,foto:DG.foto});if(!LC.d.sim)LC.d.sim={};if(!LC.d.v)LC.d.v={};if(LC.sel!=='geral'&&LC.sel>=LC.cf.notas.length)LC.sel='geral'}
 /* colunas de uma nota (usadas no painel e no "Lançar por nota") */
 function lcCols(k){const n=LC.cf.notas[k],c=[],ab=t=>t.length>9?t.slice(0,8)+'.':t;
-  if(n.tipo=='dir'){const f=n.fonte=='foto';c.push({l:'Nota',s:f?'foto':'até '+nf(n.max),full:n.nome,key:String(k),mx:n.max,foto:f})}
+  const add=d=>{c.push(d);if(d.un=='pc')c.push({l:'=',s:'pontos',full:d.full+' (pontos)',xid:1,ro:a=>{const v=lcV(a,d.key);return v==null?'—':nf(v)}})};
+  if(n.tipo=='dir'){const f=n.fonte=='foto',p=!f&&n.un=='pc';add({l:'Nota',s:f?'foto':p?'em %':'até '+nf(n.max),sp:f?'foto':'até '+nf(n.max),full:n.nome,key:String(k),mx:n.max,foto:f,un:p?'pc':''})}
   else if(n.tipo=='som')n.partes.forEach((p,q)=>c.push(p.t=='vistos'?{l:ab(p.nome),s:'auto',full:p.nome,ro:a=>nf(lcVis(a,k,q))}:{l:ab(p.nome),s:p.t=='foto'?'foto':'até '+nf(p.p),full:p.nome,key:k+'.'+q,mx:+p.p,foto:p.t=='foto'}));
-  else{const am=lcAm(n);for(let i=0;i<n.n;i++){const f=n.fontes[i]=='foto';c.push({l:'Aval. '+(i+1),s:f?'foto':'à mão',full:'Avaliação '+(i+1),key:k+'.'+i,mx:am,foto:f})}}
+  else{const am=lcAm(n);for(let i=0;i<n.n;i++){const f=n.fontes[i]=='foto',p=!f&&(n.uns||[])[i]=='pc';add({l:'Aval. '+(i+1),s:f?'foto':p?'em %':'à mão',sp:f?'foto':'à mão',full:'Avaliação '+(i+1),key:k+'.'+i,mx:am,foto:f,un:p?'pc':''})}}
   if(n.tipo!='dir')c.push({l:'Nota '+(k+1),s:'até '+nf(n.max),full:'Nota '+(k+1),calc:1});
-  const rm=n.tipo=='ava'&&LC.cf.rec&&LC.cf.rec.dentro?lcAm(n):n.max;c.push({l:'Rec. '+(k+1),s:'até '+nf(rm),full:'Recuperação',key:'r'+k,mx:rm,rec:1});return c}
+  const rm=n.tipo=='ava'&&LC.cf.rec&&LC.cf.rec.dentro?lcAm(n):n.max,rf=n.tipo=='dir'&&n.rf=='foto',rp=n.tipo=='dir'&&!rf&&n.ru=='pc';
+  add({l:'Rec. '+(k+1),s:rf?'foto':rp?'em %':'até '+nf(rm),sp:rf?'foto':'até '+nf(rm),full:'Recuperação',key:'r'+k,mx:rm,rec:1,foto:rf,un:rp?'pc':''});return c}
 const lcPh=(a,c)=>{const v=c.foto?lcImp(a,c.key,c.mx):null;return v==null?'—':nf(v)};
 const lcMed=()=>{const t=LC.alunos.map(a=>lcCalc(a).m);return t.length?t.reduce((s,x)=>s+x,0)/t.length:0};
 const lcR=m=>m>=LC.cf.min?'':'lcr';
@@ -105,35 +114,47 @@ function lcEntR(i,k,el){const t=el.value.replace(',','.').trim(),rm=lcCols(k).fi
   lcSet(LC.alunos[i],'r'+k,v==null?null:Math.round(v*100)/100);lcMudou();lcRe()}
 /* ---------- lista de lançamento de uma nota (dentro da aba) ---------- */
 const lcTemOrigem=n=>n.tipo=='dir'||n.tipo=='ava'||n.partes.some(p=>p.t=='foto');
-function lcOrigemTxt(k){const n=LC.cf.notas[k],sm=c=>LC.d.sim[c]||'escolha o simulado';
-  if(n.tipo=='dir')return n.fonte=='foto'?'Origem: corrigida por foto · '+sm(String(k)):'Origem: digitada';
-  if(n.tipo=='ava')return 'Origem: '+n.fontes.map((f,i)=>'Aval. '+(i+1)+' · '+(f=='foto'?sm(k+'.'+i):'à mão')).join(' | ');
-  return 'Origem: '+n.partes.filter(p=>p.t=='foto').map(p=>p.nome+' · '+sm(k+'.'+n.partes.indexOf(p))).join(' | ')}
+function lcOrigemTxt(k){return 'Origem: '+lcItens(k).map(it=>(it.id=='n'?'Nota':it.id=='r'?'Rec.':it.id[0]=='a'?'Aval. '+(+it.id.slice(1)+1):it.nome)+' · '+lcItTxt(k,it,1)).join(' | ')}
 function lcLista(k){const n=LC.cf.notas[k],cols=lcCols(k),tpl='minmax(48px,1fr) repeat('+cols.length+',46px)';
   let b=lcTemOrigem(n)?`<div class=lcsrc><span>${esc(lcOrigemTxt(k))}</span><button type=button onclick="lcOrigem()">Escolher</button></div>`:'';
   b+=`<small class=f11>${esc(n.nome)} · até ${nf(n.max)}${n.tipo=='ava'?' · contam as '+(n.n-n.d)+' melhores':''}</small>
   <div class=lcs><div style="min-width:${48+cols.length*50}px"><div class="lcg h" style="grid-template-columns:${tpl}"><span></span>${cols.map(c=>`<span><b>${esc(c.l)}</b>${esc(c.s)}</span>`).join('')}</div>`
-    +LC.alunos.map((a,i)=>{const r=lcCalc(a);return `<div class=lcg style="grid-template-columns:${tpl}"><span class=nm>${esc(a.nome)}</span>${cols.map((c,ci)=>c.ro?`<span class=ro>${c.ro(a)}</span>`:c.calc?`<span class=nt id="lcn${i}">${nf(r.N[k])}</span>`:`<input id="lc${ci}_${i}" type=text inputmode=decimal placeholder="${c.foto?lcPh(a,c):'—'}" value="${lcIv(lcV(a,c.key))}" oninput="lcEnt(${i},${ci},this)" onchange="lcFmt(this)" onkeydown="lcKey(event,${ci},${i})">`).join('')}</div>`}).join('')+`</div></div>
+    +LC.alunos.map((a,i)=>{const r=lcCalc(a);return `<div class=lcg style="grid-template-columns:${tpl}"><span class=nm>${esc(a.nome)}</span>${cols.map((c,ci)=>c.ro?`<span class=ro id="lcx${ci}_${i}">${c.ro(a)}</span>`:c.calc?`<span class=nt id="lcn${i}">${nf(r.N[k])}</span>`:`<input id="lc${ci}_${i}" type=text inputmode=decimal placeholder="${c.foto?lcPh(a,c):'—'}" value="${lcDv(a,c)}" oninput="lcEnt(${i},${ci},this)" onchange="${c.un=='pc'?'lcFmtP':'lcFmt'}(this)" onkeydown="lcKey(event,${ci},${i})">`).join('')}</div>`}).join('')+`</div></div>
     <small class=f11>Enter vai para o aluno de baixo, na mesma coluna. Em colunas "foto", o número cinza é a nota importada; digite para trocar só a de um aluno. Recuperação em branco não interfere.</small>
     <label class=f1>Média do período (conferência)</label>${LC.alunos.map((a,i)=>`<div class=lcg style="grid-template-columns:1fr 60px;min-height:34px"><span class=nm>${esc(a.nome)}</span><span class="nt ${lcR(lcCalc(a).m)}" id="lcm${i}">${nf(lcCalc(a).m)}</span></div>`).join('')}<small class=f11 id=lcs>${esc(LC.st)}</small>`;
   return b}
 function lancTela(per){DG.aba='Notas';LC.sel=0;dgBim(per,'Notas')}
-function lcEnt(i,ci,el){const k=LC.sel,c=lcCols(k)[ci],t=el.value.replace(',','.').trim();let v=t===''?null:parseFloat(t);if(v!=null&&(isNaN(v)||v<0))v=null;
-  el.className=(v!=null&&v>c.mx+1e-9)?'bad':'';lcSet(LC.alunos[i],c.key,v==null?null:Math.round(v*100)/100);lcMudou();
+function lcEnt(i,ci,el){const k=LC.sel,c=lcCols(k)[ci],t=el.value.replace('%','').replace(',','.').trim(),pc=c.un=='pc';let v=t===''?null:parseFloat(t);if(v!=null&&(isNaN(v)||v<0))v=null;
+  el.className=(v!=null&&(pc?v>100+1e-9:v>c.mx+1e-9))?'bad':'';const pts=v==null?null:pc?Math.round(v*c.mx)/100:Math.round(v*100)/100;lcSet(LC.alunos[i],c.key,pts);lcMudou();
+  const x=document.getElementById('lcx'+(ci+1)+'_'+i);if(x&&pc)x.textContent=pts==null?'—':nf(pts);
   const r=lcCalc(LC.alunos[i]),a=document.getElementById('lcn'+i),m=document.getElementById('lcm'+i);if(a)a.textContent=nf(r.N[k]);if(m){m.textContent=nf(r.m);m.className='nt '+lcR(r.m)}}
 function lcKey(e,ci,i){if(e.key=='Enter'){e.preventDefault();const n=document.getElementById('lc'+ci+'_'+(i+1));if(n)n.focus();else e.target.blur()}}
 /* ---------- janela "Origem das notas" ---------- */
-function lcOrigem(){LC.orgSujo=false;lcOrigemDes()}
-function lcOrigemDes(){const k=LC.sel,n=LC.cf.notas[k];let o=document.getElementById('lcor');if(!o){o=document.createElement('div');o.id='lcor';o.className='lcov';o.onclick=e=>{if(e.target===o)lcOrigemFecha()};document.body.appendChild(o)}
-  const sel=(chave)=>`<select style="width:100%;margin:6px 0 0" onchange="lcSimO('${chave}',this.value)"><option value="">Escolha o simulado</option>${DG.sims.map(s=>`<option ${LC.d.sim[chave]==s.simulado?'selected':''}>${esc(s.simulado)}</option>`).join('')}</select>`,
-  tg=(a,b,va,vb,atual,fa,fb)=>`<div class=tg><button type=button class="${atual==va?'on':''}" onclick="${fa}">${a}</button><button type=button class="${atual==vb?'on':''}" onclick="${fb}">${b}</button></div>`;
-  let b='';
-  if(n.tipo=='dir')b=`<div class=rw2>${tg('Digitada','Corrigida por foto','mao','foto',n.fonte=='foto'?'foto':'mao',`lcFonte(${k},null,'mao')`,`lcFonte(${k},null,'foto')`)}${n.fonte=='foto'?sel(String(k)):'<small class=f11>Você digita a nota de cada aluno na lista.</small>'}</div>`;
-  else if(n.tipo=='ava')b=n.fontes.map((f,i)=>`<div class=rw2><div style="font-size:var(--fs-b)">Avaliação ${i+1}</div>${tg('Correção por foto','Lançada à mão','foto','mao',f,`lcFonte(${k},${i},'foto')`,`lcFonte(${k},${i},'mao')`)}${f=='foto'?sel(k+'.'+i):''}</div>`).join('');
-  else b=n.partes.map((p,q)=>p.t=='foto'?`<div class=rw2><div style="font-size:var(--fs-b)">${esc(p.nome)}</div>${sel(k+'.'+q)}</div>`:'').join('');
-  o.innerHTML=`<div class=lcp><div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 6px"><b style="font-weight:600">Origem das notas · ${esc(n.nome)}</b><button type=button style="width:auto;padding:4px 12px;margin:0;background:var(--ca);color:var(--tx);border:1px solid var(--bd)" onclick="lcOrigemFecha()" aria-label="Fechar">×</button></div>${b}
-  <small class=f11>Notas já digitadas continuam valendo: o que você digita passa na frente da nota importada. A troca de origem vale para esta turma.</small><button type=button style="margin-top:8px" onclick="lcOrigemFecha()">Concluir</button></div>`}
-function lcFonte(k,i,v){const n=LC.cf.notas[k];if(i==null)n.fonte=v;else n.fontes[i]=v;LC.orgSujo=true;lcOrigemDes()}
+function lcItens(k){const n=LC.cf.notas[k],t=[];
+  if(n.tipo=='dir')t.push({id:'n',nome:n.nome,valor:n.max,key:String(k)});
+  else if(n.tipo=='ava'){const am=lcAm(n);for(let i=0;i<n.n;i++)t.push({id:'a'+i,nome:'Avaliação '+(i+1),valor:am,key:k+'.'+i})}
+  else n.partes.forEach((p,q)=>{if(p.t=='foto')t.push({id:'p'+q,nome:p.nome,valor:+p.p,key:k+'.'+q,fixo:1})});
+  if(n.tipo=='dir')t.push({id:'r',nome:'Recuperação '+(k+1),valor:n.max,key:'r'+k});return t}
+function lcItO(n,it){if(it.fixo)return 'foto';if(it.id=='n')return n.fonte=='foto'?'foto':'mao';if(it.id=='r')return n.rf=='foto'?'foto':'mao';return n.fontes[+it.id.slice(1)]=='foto'?'foto':'mao'}
+function lcItU(n,it){if(it.fixo)return 'pt';if(it.id=='n')return n.un=='pc'?'pc':'pt';if(it.id=='r')return n.ru=='pc'?'pc':'pt';return (n.uns||[])[+it.id.slice(1)]=='pc'?'pc':'pt'}
+function lcItTxt(k,it,curto){const n=LC.cf.notas[k];if(lcItO(n,it)=='foto')return (curto?'':'Corrigida por foto · ')+(LC.d.sim[it.key]||'escolha o simulado');return curto?(lcItU(n,it)=='pc'?'em %':'digitada'):'Digitada · '+(lcItU(n,it)=='pc'?'em %':'em pontos')}
+function lcItSet(id,campo,v){const k=LC.sel,n=LC.cf.notas[k];
+  if(campo=='o'){if(id=='n')n.fonte=v;else if(id=='r')n.rf=v;else n.fontes[+id.slice(1)]=v}
+  else{if(id=='n')n.un=v;else if(id=='r')n.ru=v;else{n.uns=n.uns||[];n.uns[+id.slice(1)]=v}}
+  LC.orgSujo=true;lcOrigemDes()}
+function lcOrigem(){LC.orgSujo=false;LC.orgIt=null;lcOrigemDes()}
+function lcOrigemDes(){const k=LC.sel,n=LC.cf.notas[k],its=lcItens(k);let o=document.getElementById('lcor');if(!o){o=document.createElement('div');o.id='lcor';o.className='lcov';o.onclick=e=>{if(e.target===o)lcOrigemFecha()};document.body.appendChild(o)}
+  const it=LC.orgIt!=null?its.find(x=>x.id==LC.orgIt):null;if(LC.orgIt!=null&&!it)LC.orgIt=null;
+  const tg=(a,b,va,vb,atual,fa,fb)=>`<div class="tg gg"><button type=button class="${atual==va?'on':''}" onclick="${fa}">${a}</button><button type=button class="${atual==vb?'on':''}" onclick="${fb}">${b}</button></div>`;
+  let h;
+  if(!it)h=`<div class=hd><b>Origem das notas · ${esc(n.nome)}</b><button type=button onclick="lcOrigemFecha()" aria-label="Fechar">×</button></div>${its.map(x=>`<button type=button class=lcit onclick="LC.orgIt='${x.id}';lcOrigemDes()"><span><span class=a>${esc(x.nome)} · valor ${nf(x.valor)}</span><span class=b>${esc(lcItTxt(k,x))}</span></span><span>›</span></button>`).join('')}<small class=f11>Toque numa linha para mudar a origem. Notas já digitadas continuam valendo: o que você digita passa na frente da nota importada. A troca vale para esta turma.</small><button type=button style="margin-top:8px" onclick="lcOrigemFecha()">Concluir</button>`;
+  else{const o2=lcItO(n,it),u=lcItU(n,it);
+    const sel=`<span class=lb2>Simulado</span><select style="width:100%;margin:0" onchange="lcSimO('${it.key}',this.value)"><option value="">Escolha o simulado</option>${DG.sims.map(s=>`<option ${LC.d.sim[it.key]==s.simulado?'selected':''}>${esc(s.simulado)}</option>`).join('')}</select><small class=f11 style="display:block;margin-top:6px">A nota do simulado é convertida para ${nf(it.valor)} pontos. Quem acertou 70% fica com ${nf(it.valor*0.7)}. Você ainda pode digitar a nota de um aluno específico.</small>`;
+    h=`<div class=hd><button type=button onclick="LC.orgIt=null;lcOrigemDes()" aria-label="Voltar">‹</button><b>${esc(it.nome)} · ${nf(it.valor)}</b></div>`
+     +(it.fixo?sel:`<span class=lb2>De onde vem a nota</span>${tg('Corrigida por foto','Digitada','foto','mao',o2,`lcItSet('${it.id}','o','foto')`,`lcItSet('${it.id}','o','mao')`)}`
+     +(o2=='foto'?sel:`<span class=lb2>Digitar em</span>${tg('Pontos','Percentual (%)','pt','pc',u,`lcItSet('${it.id}','u','pt')`,`lcItSet('${it.id}','u','pc')`)}<small class=f11>${u=='pc'?'Você digita o percentual de acertos (0 a 100). A nota em pontos é calculada: 40% de '+nf(it.valor)+' dá '+nf(it.valor*0.4)+'.':'Você digita a nota de 0 a '+nf(it.valor)+'.'}</small>`))
+     +`<button type=button style="margin-top:10px" onclick="LC.orgIt=null;lcOrigemDes()">Concluir</button>`}
+  o.innerHTML=`<div class=lcp>${h}</div>`}
 async function lcSimO(chave,nome){if(nome)LC.d.sim[chave]=nome;else delete LC.d.sim[chave];lcMudou();if(nome&&!DG.foto[nome])await dgFoto(nome);LC.foto=DG.foto;lcOrigemDes()}
 async function lcOrigemFecha(){const o=document.getElementById('lcor');if(o)o.remove();
   if(LC.orgSujo){LC.orgSujo=false;const p={ano:DG.ativo.ano,periodo:LC.per,turmas:[DG.turma],config:JSON.stringify(LC.cf)};try{await api('salvarBimestre',p,true)}catch{msg('Não consegui salvar a origem das notas.')}}
@@ -145,12 +166,12 @@ function lcPnNav(d){const n=LC.alunos.length;LC.pn.i=(LC.pn.i+d+n)%n;lcPnDes()}
 function lcPnDes(){const {i,k}=LC.pn,a=LC.alunos[i],n=LC.cf.notas[k],cols=lcCols(k);let o=document.getElementById('lcpn');if(!o){o=document.createElement('div');o.id='lcpn';o.className='lcov';o.onclick=e=>{if(e.target===o)lcPnFecha()};document.body.appendChild(o)}
   const r=lcCalc(a);
   o.innerHTML=`<div class=lcp><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:0 0 10px"><div><b style="font-weight:600">${esc(a.nome)}</b><div class=f11 style="color:var(--mu);font-size:var(--fs-m)">Nota ${k+1} · ${esc(n.nome)} · até ${nf(n.max)}</div></div><button type=button style="width:auto;padding:4px 12px;margin:0;background:var(--ca);color:var(--tx);border:1px solid var(--bd)" onclick="lcPnFecha()" aria-label="Fechar">×</button></div>
-  ${cols.filter(c=>!c.rec).map((c,ci)=>c.calc?`<div class=tot><span>${esc(c.l)}</span><b id=lcpt>${nf(r.N[k])}</b></div>`:`<div class=row><span class=t>${esc(c.full)} <small class=f11 style="color:var(--mu)">${esc(c.s)}</small></span>${c.ro?`<span class=rv>${c.ro(a)}</span>`:`<input id=lcpi${ci} type=text inputmode=decimal placeholder="${lcPh(a,c)}" value="${lcIv(lcV(a,c.key))}" oninput="lcPnEnt(${ci},this)" onchange="lcFmt(this)">`}</div>`).join('')}
+  ${cols.filter(c=>!c.rec&&!c.xid).map((c,ci)=>c.calc?`<div class=tot><span>${esc(c.l)}</span><b id=lcpt>${nf(r.N[k])}</b></div>`:`<div class=row><span class=t>${esc(c.full)} <small class=f11 style="color:var(--mu)">${esc(c.sp||c.s)}</small></span>${c.ro?`<span class=rv>${c.ro(a)}</span>`:`<input id=lcpi${ci} type=text inputmode=decimal placeholder="${lcPh(a,c)}" value="${lcIv(lcV(a,c.key))}" oninput="lcPnEnt(${ci},this)" onchange="lcFmt(this)">`}</div>`).join('')}
   ${n.tipo=='dir'?`<div class=tot><span>Nota ${k+1}</span><b id=lcpt>${nf(r.N[k])}</b></div>`:''}
-  <div class=row style="margin-top:8px"><span class=t>Recuperação <small class=f11 style="color:var(--mu)">até ${nf(cols.find(c=>c.rec).mx)} · em branco não interfere</small></span><input id=lcpr type=text inputmode=decimal placeholder="—" value="${lcIv(lcV(a,'r'+k))}" oninput="lcPnEnt(-1,this)" onchange="lcFmt(this)"></div>
+  <div class=row style="margin-top:8px"><span class=t>Recuperação <small class=f11 style="color:var(--mu)">até ${nf(cols.find(c=>c.rec).mx)} · em branco não interfere</small></span><input id=lcpr type=text inputmode=decimal placeholder="${lcPh(a,cols.find(c=>c.rec))}" value="${lcIv(lcV(a,'r'+k))}" oninput="lcPnEnt(-1,this)" onchange="lcFmt(this)"></div>
   <div class=tot><span>Nota usada</span><b id=lcpf>${nf(r.F[k])}${r.F[k]>r.N[k]?' (recuperação)':''}</b></div>
   <div class=br><button class=ob type=button onclick="lcPnNav(-1)">‹ Anterior</button><button class=ob type=button onclick="lcPnNav(1)">Próximo ›</button></div></div>`}
-function lcPnEnt(ci,el){const {i,k}=LC.pn,a=LC.alunos[i],cols=lcCols(k),c=ci<0?cols.find(x=>x.rec):cols.filter(x=>!x.rec)[ci],t=el.value.replace(',','.').trim();let v=t===''?null:parseFloat(t);if(v!=null&&(isNaN(v)||v<0))v=null;
+function lcPnEnt(ci,el){const {i,k}=LC.pn,a=LC.alunos[i],cols=lcCols(k),c=ci<0?cols.find(x=>x.rec):cols.filter(x=>!x.rec&&!x.xid)[ci],t=el.value.replace(',','.').trim();let v=t===''?null:parseFloat(t);if(v!=null&&(isNaN(v)||v<0))v=null;
   el.className=(v!=null&&v>c.mx+1e-9)?'bad':'';lcSet(a,c.key,v==null?null:Math.round(v*100)/100);lcMudou();
   const r=lcCalc(a),t1=document.getElementById('lcpt'),f=document.getElementById('lcpf');if(t1)t1.textContent=nf(r.N[k]);if(f)f.textContent=nf(r.F[k])+(r.F[k]>r.N[k]?' (recuperação)':'')}
 /* ---------- salvar ---------- */

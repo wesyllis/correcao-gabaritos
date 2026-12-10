@@ -98,7 +98,7 @@ function dgVistosHtml(){const per=DG.per,cf=dgCfgDe(per,DG.turma),x=dgDadosDe(pe
   const L=cf.notas.flatMap((n,k)=>(n.partes||[]).map((q,i)=>({k,i,q,n})).filter(y=>y.n.tipo=='som'&&y.q.t=='vistos'));
   return L.length?L.map(y=>{const d=x.vis[y.k+'.'+y.i]||{a:[]};return `<button class="g al" type=button onclick="vistosTela(${per},'${y.k}.${y.i}')"><span>${esc(y.q.nome)} <small class=f11>${esc(y.n.nome)} · vale ${dgF(y.q.p)}</small></span><span>${d.a.length} ativ. ›</span></button>`}).join(''):`<p>Este bimestre não tem uma parte do tipo "vistos". Adicione uma em Preferências, na nota que usa vistos.</p><button type=button onclick="dgGuia(${per})">Abrir Preferências</button>`}
 function dgFechaHtml(){const per=DG.per,cf=dgCfgDe(per,DG.turma),c=DG.cont[per];lcPrep(per);
-  const falta=cf.notas.map((n,k)=>({n,k,f:DG.alunos.filter(a=>!lcTem(a,k)).length})),rec=DG.alunos.reduce((t,a)=>t+cf.notas.filter((_,k)=>lcV(a,'r'+k)!=null).length,0);
+  const falta=cf.notas.map((n,k)=>({n,k,f:DG.alunos.filter(a=>!lcTem(a,k)).length})),rec=DG.alunos.reduce((t,a)=>t+cf.notas.filter((_,k)=>lcRv(a,k)!=null).length,0);
   const lin=(ok,t,d)=>`<div class=dgi style="cursor:default"><span class=dgic style="${ok?'':'color:var(--lo)'}">${ok?DI.ok:DI.al}</span><span class=tx><b>${t}</b><span>${d}</span></span></div>`;
   return falta.map(y=>lin(y.f==0,`Nota ${y.k+1} · ${esc(y.n.nome)}`,y.f==0?'Lançada para todos os alunos':`Faltam ${y.f} aluno${y.f>1?'s':''}`)).join('')
     +lin(true,'Recuperações',rec?rec+' lançada'+(rec>1?'s':''):'Nenhuma lançada (em branco não interfere)')
@@ -125,7 +125,7 @@ function dgDes(){const a=DG.ativo,C=DG.cfg,n=C.notas[DG.sel];let b='';
     <label class=f1>Vale até (pontos)</label><input class=fi type=text inputmode=decimal style="max-width:90px" value="${esc(String(n.max).replace('.',','))}" onchange="DG.cfg.notas[DG.sel].max=Math.max(1,parseFloat(this.value.replace(',','.'))||10);dgDes()">
     <label class=f1>Como esta nota é formada?</label><div class=fg>${DG_TIPOS.map(t=>`<button class="tg ${n.tipo==t[0]?'on':''}" type=button onclick="dgTipo('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
     if(n.tipo=='dir')b+=`<label class=f1>De onde vem a nota?</label><div class=fg><button class="tg ${n.fonte!='foto'?'on':''}" type=button onclick="DG.cfg.notas[DG.sel].fonte='mao';dgDes()">Digitada</button><button class="tg ${n.fonte=='foto'?'on':''}" type=button onclick="DG.cfg.notas[DG.sel].fonte='foto';dgDes()">Corrigida por foto</button></div>
-      <small class=f11>${n.fonte=='foto'?'A nota vem de um simulado corrigido pelo app e é convertida para '+dgF(n.max)+' pontos. O simulado é escolhido em Lançar por nota, e você pode digitar a nota de um aluno específico.':'Uma nota única por aluno, como uma prova global valendo '+dgF(n.max)+'.'}</small>`;
+      <small class=f11>${n.fonte=='foto'?'A nota vem de um simulado corrigido pelo app e é convertida para '+dgF(n.max)+' pontos. O simulado é escolhido em Lançar por nota, e você pode digitar a nota de um aluno específico.':'Uma nota única por aluno, como uma prova global valendo '+dgF(n.max)+'. Em Lançar por nota → Escolher você define se digita em pontos ou em %.'}</small>`;
     if(n.tipo=='ava')b+=`<label class=f1>Quantas avaliações: ${n.n}</label><div class=fg><button class=tg type=button onclick="dgAvN('n',-1,2,6)">−</button><button class=tg type=button onclick="dgAvN('n',1,2,6)">+</button></div>
       <label class=f1>Descartar as menores: ${n.d}</label><div class=fg><button class=tg type=button onclick="dgAvN('d',-1,0,5)">−</button><button class=tg type=button onclick="dgAvN('d',1,0,5)">+</button></div>
       <small class=f11>Cada avaliação vale ${dgF(n.max/(n.n-n.d))}. Contam as ${n.n-n.d} melhores de ${n.n}, somando ${dgF(n.max)}.</small>
@@ -150,7 +150,7 @@ function dgDes(){const a=DG.ativo,C=DG.cfg,n=C.notas[DG.sel];let b='';
   <div class=br style="margin-top:12px">${DG.p>0?'<button class=ob type=button onclick="dgIr(-1)">Voltar</button>':''}${DG.p<3?'<button type=button style="width:auto;flex:1" onclick="dgIr(1)">Avançar</button>':'<button type=button style="width:auto;flex:1" onclick="dgSalva()">'+(DG.novo?'Criar bimestre':'Salvar alterações')+'</button>'}</div>`,'diario')}
 function dgTurma(t){const i=DG.turmas.indexOf(t);if(i>=0)DG.turmas.splice(i,1);else DG.turmas.push(t);dgDes()}
 async function dgSalva(){const e=dgOk();if(e)return msg(e);if(!DG.turmas.length)return msg('Escolha ao menos uma turma.');
-  const C=DG.cfg;C.rec={ativo:true,dentro:!!C.rec.dentro};C.notas.forEach(n=>{n.nome=n.nome.trim();if(n.tipo!='ava')delete n.fontes;if(n.tipo!='dir')delete n.fonte});
+  const C=DG.cfg;C.rec={ativo:true,dentro:!!C.rec.dentro};C.notas.forEach(n=>{n.nome=n.nome.trim();if(n.tipo!='ava'){delete n.fontes;delete n.uns}if(n.tipo!='dir'){delete n.fonte;delete n.un;delete n.rf;delete n.ru}});
   const p={ano:DG.ativo.ano,periodo:DG.per,turmas:DG.turmas,config:JSON.stringify(C)};
   try{await api('salvarBimestre',p,true)}catch{return}
   DG.turmas.forEach(t=>{const i=DG.B.findIndex(x=>x.periodo==DG.per&&x.turma==t),r={ano:p.ano,periodo:DG.per,turma:t,config:JSON.parse(p.config)};if(i>=0)DG.B[i]=r;else DG.B.push(r)});
