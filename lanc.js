@@ -42,7 +42,17 @@ function lcCss(){if(document.getElementById('lccss'))return;const s=document.cre
 .lcp .rw2{border-top:1px solid var(--bd);padding:10px 0}
 .lcp .hd{display:flex;align-items:center;gap:8px;margin:0 0 10px}.lcp .hd b{flex:1;font-weight:600;font-size:var(--fs-b)}.lcp .hd button{flex:none;width:auto;margin:0;padding:4px 12px;background:var(--ca);color:var(--tx);border:1px solid var(--bd)}
 .lcp button.lcit{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}.lcp .lcit>span:first-child{flex:1;min-width:0}.lcp .lcit .a{display:block;font-size:var(--fs-b)}.lcp .lcit .b{display:block;font-size:var(--fs-s);color:var(--mu);margin-top:2px}
-.lcp .tg.gg button{padding:12px 8px;font-size:var(--fs-b)}.lcpb{flex:none;width:auto;margin:0;padding:5px 12px;font-size:var(--fs-s);background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}
+.lcp .tg.gg button{padding:12px 8px;font-size:var(--fs-b)}.lcnm{cursor:pointer}.lcnm:hover{text-decoration:underline}
+.lcp .rsm{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ca);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:0 0 10px}.lcp .rsm small{display:block;color:var(--mu);font-size:var(--fs-m)}.lcp .rsm .big{font-size:26px;font-weight:600}.lcp .rsc{font-size:var(--fs-s);padding:3px 10px;border-radius:8px;border:1px solid var(--bd);white-space:nowrap}.lcp .rsc.o{color:var(--pr)}.lcp .rsc.e{color:#e5848a}
+.lcp .rsn{padding:10px 0;border-top:1px solid var(--bd)}.lcp .rst{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-b)}.lcp .rst b{font-weight:600}.lcp .rsb{height:5px;background:var(--bd);border-radius:3px;margin:6px 0;overflow:hidden}.lcp .rsb i{display:block;height:100%;background:var(--pr)}
+.lcp .rsp{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-s);padding:2px 0}.lcp .rsp span:first-child{color:var(--mu)}.lcp .rsp.ds span{text-decoration:line-through;opacity:.65}.lcp .rsx{font-size:var(--fs-m);color:var(--mu);margin:4px 0 0}
+#pr .lcpg{box-sizing:border-box;background:#fff;color:#111;overflow:hidden;font-family:Poppins,system-ui,sans-serif;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:page}#pr .lcpg:last-child{break-after:auto}
+#pr .lcpg.ret{width:210mm;height:296mm;padding:8mm 9mm}#pr .lcpg.pai{width:297mm;height:209mm;padding:8mm 9mm}
+#pr .lcpg .lph{display:flex;align-items:center;gap:3mm;margin:0 0 1.5mm}#pr .lcpg .lph img{height:12mm;width:auto}#pr .lcpg .lph b{display:block;font-size:11pt}#pr .lcpg .lph span{font-size:8pt;color:#333}
+#pr .lcpg .lpt{text-align:center;font-weight:600;font-size:10.5pt;margin:2mm 0 .5mm}#pr .lcpg .lpr{text-align:center;font-size:8pt;color:#333;margin:0 0 2mm}
+#pr .lcpg table.rt{width:100%;border-collapse:collapse;table-layout:fixed}#pr .lcpg .rt th,#pr .lcpg .rt td{border:.25mm solid #777;padding:0 1mm;height:var(--rh);line-height:var(--rh);font-size:var(--fz);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}#pr .lcpg .rt th{background:#e9e9e9;font-weight:600}#pr .lcpg .rt td.lpn,#pr .lcpg .rt th.lpn{text-align:left;text-overflow:ellipsis}#pr .lcpg .rt th.lpg{text-overflow:ellipsis}#pr .lcpg .rt td.lpb{font-weight:600}#pr .lcpg .rt .lpd{text-decoration:line-through;color:#666}#pr .lcpg .rt .lpok{color:#17724f}#pr .lcpg .rt .lpno{color:#b3261e}
+#pr .lcpg .lpf{position:absolute;left:9mm;right:9mm;bottom:6mm;font-size:7pt;color:#444;display:flex;justify-content:space-between}
+.lcpb{flex:none;width:auto;margin:0;padding:5px 12px;font-size:var(--fs-s);background:var(--ca);color:var(--tx);border:1px solid var(--bd);font-weight:400}
 .lcp .cl{width:100%;border-collapse:collapse;font-size:var(--fs-s)}.lcp .cl th,.lcp .cl td{padding:5px 4px;border-bottom:1px solid var(--bd);text-align:left;font-weight:400}.lcp .cl th{color:var(--mu);font-size:var(--fs-m)}.lcp .cl .r{text-align:right}.lcp .cl select{width:100%;max-width:190px;margin:0;font-size:var(--fs-m)}
 .lcp .s2{font-size:var(--fs-m);padding:1px 6px;border-radius:6px;white-space:nowrap;border:1px solid var(--bd)}.lcp .s2.o{color:var(--pr)}.lcp .s2.w{color:var(--lo)}.lcp .s2.e{color:#e5848a}
 .lcp textarea.cta{width:100%;min-height:88px;box-sizing:border-box;margin:6px 0;padding:8px;font:inherit;font-family:ui-monospace,Consolas,monospace;font-size:var(--fs-s);background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px}.lcp .lb2{display:block;font-size:var(--fs-s);color:var(--mu);margin:10px 0 2px}
@@ -108,12 +118,12 @@ function lcGeral(){const C=LC.cf,A=DG.ativo,p=A.per[LC.per-1],c=DG.cont[LC.per]|
   const resumo=`<div class=lcs style="padding:10px"><b style="font-weight:600">Resumo do bimestre</b><div style="display:flex;justify-content:center;margin:8px 0">${lcDonut(cs.length?ac/cs.length:0,100)}</div><div class=lb style="text-align:center;font-size:var(--fs-m);color:var(--mu)">dos alunos acima da média</div>
     <div style="display:flex;justify-content:space-between;font-size:var(--fs-s);margin-top:8px"><span>Acima da média</span><b>${ac}</b></div><div style="display:flex;justify-content:space-between;font-size:var(--fs-s)"><span>Abaixo da média</span><b>${ab}</b></div>${fal>0&&fim?`<small class=f11 style="color:var(--lo)">O bimestre terminou em ${dgFd(p.f)}. Faltam ${fal} notas.</small>`:''}</div>`;
   return `<div class=lcmain><div><input id=lcb placeholder="Pesquisar aluno…" value="${esc(LC.busca)}" oninput="LC.busca=this.value.toLowerCase();lcRows()" style="margin:0 0 8px"><div class=lcs id=lcrows>${lcTabela()}</div>
-    <div class=lcbr><button class=ob type=button onclick="lcEnvia()">Enviar ao Lançador</button><button class=ob type=button onclick="lcCopia()">Copiar notas</button></div>
+    <div class=lcbr><button class=ob type=button onclick="lcEnvia()">Enviar ao Lançador</button><button class=ob type=button onclick="lcCopia()">Copiar notas</button><button class=ob type=button onclick="lcRelAbre()">Imprimir relatório</button></div>
     <small class=f11 id=lcs>${esc(LC.st)}</small><small class=f11>${esc(LC.env)}</small><small class=f11>Para lançar, escolha a Nota 1, 2 ou 3 acima. Toque numa nota para abrir o painel do aluno. N = nota · R = recuperação · em branco não interfere.</small></div>${resumo}</div>`}
 function lcRows(){const e=document.getElementById('lcrows');if(e)e.innerHTML=lcTabela()}
 function lcTabela(){const C=LC.cf,L=LC.alunos.map((a,i)=>[a,i]).filter(x=>x[0].nome.toLowerCase().includes(LC.busca||''));
-  const dk=`<div class=lcdk><table class=lct><tr><th class=n>Aluno(a)</th>${C.notas.map((_,k)=>`<th>N${k+1}</th><th>R${k+1}</th>`).join('')}<th>Média</th><th>Situação</th></tr>`+L.map(([a,i])=>{const r=lcCalc(a);return `<tr><td class=n>${i+1} · ${esc(a.nome)}</td>${C.notas.map((_,k)=>`<td><button class=cel type=button onclick="lcPainel(${i},${k})">${nf(r.N[k])}</button></td><td><input type=text inputmode=decimal placeholder="—" value="${lcIv(r.R[k])}" onchange="lcEntR(${i},${k},this)"></td>`).join('')}<td><b class="${lcR(r.m)}">${nf(r.m)}</b></td><td>${r.m>=C.min?'<span class="lcsit ok">✓ Acima da média</span>':'<span class="lcsit no">! Abaixo da média</span>'}</td></tr>`}).join('')+'</table></div>';
-  const mb=`<div class=lcmb><table class=lct><tr><th class=n>Aluno(a)</th>${C.notas.map((_,k)=>`<th>N${k+1}</th>`).join('')}<th>Média</th></tr>`+L.map(([a,i])=>{const r=lcCalc(a);return `<tr><td class=n>${esc(a.nome)}</td>${C.notas.map((_,k)=>`<td><button class=cel type=button onclick="lcPainel(${i},${k})"><span class="${r.R[k]!=null&&r.F[k]>r.N[k]?'up':''}">${nf(r.F[k])}</span></button></td>`).join('')}<td><b class="${lcR(r.m)}">${nf(r.m)}</b></td></tr>`}).join('')+'</table></div>';
+  const dk=`<div class=lcdk><table class=lct><tr><th class=n>Aluno(a)</th>${C.notas.map((_,k)=>`<th>N${k+1}</th><th>R${k+1}</th>`).join('')}<th>Média</th><th>Situação</th></tr>`+L.map(([a,i])=>{const r=lcCalc(a);return `<tr><td class=n><span class=lcnm onclick="lcResumo(${i})">${i+1} · ${esc(a.nome)}</span></td>${C.notas.map((_,k)=>`<td><button class=cel type=button onclick="lcPainel(${i},${k})">${nf(r.N[k])}</button></td><td><input type=text inputmode=decimal placeholder="—" value="${lcIv(r.R[k])}" onchange="lcEntR(${i},${k},this)"></td>`).join('')}<td><b class="${lcR(r.m)}">${nf(r.m)}</b></td><td>${r.m>=C.min?'<span class="lcsit ok">✓ Acima da média</span>':'<span class="lcsit no">! Abaixo da média</span>'}</td></tr>`}).join('')+'</table></div>';
+  const mb=`<div class=lcmb><table class=lct><tr><th class=n>Aluno(a)</th>${C.notas.map((_,k)=>`<th>N${k+1}</th>`).join('')}<th>Média</th></tr>`+L.map(([a,i])=>{const r=lcCalc(a);return `<tr><td class=n><span class=lcnm onclick="lcResumo(${i})">${esc(a.nome)}</span></td>${C.notas.map((_,k)=>`<td><button class=cel type=button onclick="lcPainel(${i},${k})"><span class="${r.R[k]!=null&&r.F[k]>r.N[k]?'up':''}">${nf(r.F[k])}</span></button></td>`).join('')}<td><b class="${lcR(r.m)}">${nf(r.m)}</b></td></tr>`}).join('')+'</table></div>';
   return LC.alunos.length?dk+mb:'<p>Esta turma não tem alunos ativos.</p>'}
 function lcEntR(i,k,el){const t=el.value.replace(',','.').trim(),rm=lcCols(k).find(c=>c.rec).mx;let v=t===''?null:parseFloat(t);if(v!=null&&(isNaN(v)||v<0))v=null;if(v!=null&&v>rm){msg('A recuperação vai até '+nf(rm)+'.');v=rm}
   lcSet(LC.alunos[i],'r'+k,v==null?null:Math.round(v*100)/100);lcMudou();lcRe()}
@@ -228,3 +238,70 @@ function lcEnviado(m){LC.env=m.ok?m.recebidas+' nota(s) enviada(s). Abra a pági
 async function lcCopia(){const C=LC.cf,fx=x=>x==null?'':String(x).replace('.',','),cab=['Aluno'];C.notas.slice(0,3).forEach((_,k)=>{cab.push('N'+(k+1),'R'+(k+1))});
   const tx=[cab.join('\t')].concat(lcLinhas().map(l=>[l.nome].concat(C.notas.slice(0,3).flatMap((_,k)=>[fx(l.n[k]),fx(l.r[k])])).join('\t'))).join('\n');
   try{await navigator.clipboard.writeText(tx);msg('Notas copiadas. Cole na plataforma ou em uma planilha.')}catch{const t=document.createElement('textarea');t.value=tx;document.body.appendChild(t);t.select();try{document.execCommand('copy');msg('Notas copiadas.')}catch{msg('Não consegui copiar.')}t.remove()}}
+
+/* ---------- resumo do aluno (janela) e relatório da turma (impressão) ---------- */
+function lcDet(a){const C=LC.cf,r=lcCalc(a);return C.notas.map((n,k)=>{
+  const o={n,k,N:r.N[k],S:r.S[k],R:r.R[k],F:r.F[k],partes:[]};
+  if(n.tipo=='dir'){const v=lcVal(a,String(k),n.max,n.fonte=='foto');o.partes=[{l:'Avaliação',v:lcZ(v),mx:n.max,tem:v!=null}]}
+  else if(n.tipo=='som')o.partes=n.partes.map((p,q)=>{if(p.t=='vistos'){const d=LC.vis[k+'.'+q],tot=d&&d.a?d.a.length:0,fe=tot?(((d.m||{})[a.id]||'').split('').filter(c=>c=='1').length):0;return{l:p.nome,v:lcVis(a,k,q),mx:+p.p,extra:tot?fe+' de '+tot+' atividades':'sem atividades',tem:tot>0}}const v=lcVal(a,k+'.'+q,+p.p,p.t=='foto');return{l:p.nome,v:lcZ(v),mx:+p.p,tem:v!=null}});
+  else{const am=lcAm(n),vals=Array.from({length:n.n},(_,i)=>{const v=lcVal(a,k+'.'+i,am,n.fontes[i]=='foto');return{l:'Avaliação '+(i+1),v:Math.min(am,lcZ(v)),mx:am,tem:v!=null}});
+    const rr=lcV(a,'r'+k);if(C.rec&&C.rec.dentro&&rr!=null){const mi=vals.reduce((m,x,i)=>x.v<vals[m].v?i:m,0);if(Math.min(am,rr)>vals[mi].v)vals[mi]={...vals[mi],v:Math.min(am,rr),extra:'recuperação'}}
+    vals.map((_,i)=>i).sort((x,y)=>vals[y].v-vals[x].v||x-y).slice(n.n-n.d).forEach(i=>vals[i].ds=1);o.partes=vals}
+  return o})}
+function lcResumo(i){LC.rs=i;lcRsDes()}
+function lcRsFecha(){const o=document.getElementById('lcrs');if(o)o.remove()}
+function lcRsIr(d){const n=LC.alunos.length;LC.rs=(LC.rs+d+n)%n;lcRsDes()}
+function lcRsDes(){let o=document.getElementById('lcrs');if(!o){o=document.createElement('div');o.id='lcrs';o.className='lcov';o.onclick=e=>{if(e.target===o)lcRsFecha()};document.body.appendChild(o)}
+  const a=LC.alunos[LC.rs],r=lcCalc(a),D=lcDet(a),C=LC.cf,ok=r.m>=C.min;
+  let h=`<div class=hd><b>${esc(a.nome)}<small class=f11 style="display:block;font-weight:400;color:var(--mu)">${esc(dgNomeP(DG.ativo,LC.per-1))} · ${esc(DG.turma)}</small></b><button type=button onclick="lcRsFecha()" aria-label="Fechar">×</button></div>
+  <div class=rsm><div><small>Média do bimestre</small><b class=big>${nf(r.m)}</b></div><span class="rsc ${ok?'o':'e'}">${ok?'Acima da média':'Abaixo da média'} · mínimo ${nf(C.min)}</span></div>
+  <div style="max-height:52vh;overflow:auto">`;
+  D.forEach(d=>{const n=d.n,pc=n.max?Math.min(100,d.F/n.max*100):0,usou=d.R!=null&&d.F>d.N+1e-9;
+    h+=`<div class=rsn><div class=rst><b>Nota ${d.k+1} · ${esc(n.nome)}</b><span>${nf(d.F)} de ${nf(n.max)}</span></div><div class=rsb><i style="width:${pc}%"></i></div>`
+      +d.partes.map(p=>`<div class="rsp ${p.ds?'ds':''}"><span>${esc(p.l)}${p.extra?' · '+esc(p.extra):''}${p.ds?' · não contou':''}</span><span>${p.tem?nf(p.v):'—'} de ${nf(p.mx)}</span></div>`).join('')
+      +(n.tipo=='dir'||d.R!=null?`<div class=rsp><span>Recuperação</span><span>${d.R==null?'—':nf(d.R)+' de '+nf(n.max)}</span></div>`:'')
+      +`<div class=rsx>${n.tipo=='ava'?'Contam as '+(n.n-n.d)+' melhores. ':''}${n.arr&&Math.abs(d.S-d.N)>1e-9?'Soma '+nf(d.S)+' → arredondada para '+nf(d.N)+'. ':''}${d.R!=null?(usou?'A recuperação foi maior e substituiu a nota.':'A recuperação não superou a nota.'):''}</div></div>`});
+  h+=`</div><div class=br style="margin-top:10px"><button type=button class=ob onclick="lcRsIr(-1)">‹ Anterior</button><button type=button class=ob onclick="lcRsIr(1)">Próximo ›</button></div>`;
+  o.innerHTML=`<div class=lcp>${h}</div>`}
+function lcRelAbre(){let o=document.getElementById('lcrl');if(!o){o=document.createElement('div');o.id='lcrl';o.className='lcov';o.onclick=e=>{if(e.target===o)lcRelFecha()};document.body.appendChild(o)}
+  o.innerHTML=`<div class=lcp><div class=hd><b>Imprimir relatório do bimestre</b><button type=button onclick="lcRelFecha()" aria-label="Fechar">×</button></div>
+  <button type=button class=lcit onclick="lcRelImprime('res')"><span><span class=a>Resumido</span><span class=b>Tabela da Visão geral · A4 retrato</span></span><span>›</span></button>
+  <button type=button class=lcit onclick="lcRelImprime('com')"><span><span class=a>Completo</span><span class=b>Todas as notas e partes, um aluno por linha · A4 paisagem</span></span><span>›</span></button>
+  <small class=f11>Na impressão escolha A4, escala 100% e margens "nenhuma".</small></div>`}
+function lcRelFecha(){const o=document.getElementById('lcrl');if(o)o.remove()}
+function lcRelMonta(modo){
+  const C=LC.cf,E=S.esc||{},com=modo=='com',L=LC.alunos.map((a,i)=>({a,i,r:lcCalc(a),d:com?lcDet(a):null})),n=L.length;
+  const per=dgNomeP(DG.ativo,LC.per-1),pp=DG.ativo.per&&DG.ativo.per[LC.per-1],ac=L.filter(x=>x.r.m>=C.min).length,hoje=new Date().toLocaleDateString('pt-BR');
+  const fx=t=>String(t||'').toUpperCase();
+  const cols=[],grp=[];
+  const sit=x=>x.r.m>=C.min?'<span class=lpok>Acima</span>':'<span class=lpno>Abaixo</span>';
+  if(!com){C.notas.forEach((_,k)=>{cols.push({h:'N'+(k+1),f:x=>nf(x.r.N[k])});cols.push({h:'R'+(k+1),f:x=>x.r.R[k]==null?'—':nf(x.r.R[k])})})}
+  else C.notas.forEach((nt,k)=>{const g={t:'Nota '+(k+1)+' · '+nt.nome,n:0},anyRec=L.some(x=>x.d[k].R!=null),add=(h,f,b)=>{cols.push({h,f,b});g.n++};
+    if(nt.tipo=='som')nt.partes.forEach((pt,q)=>add(String(pt.nome).slice(0,7),x=>{const p=x.d[k].partes[q];return p.tem?nf(p.v):'—'}));
+    else if(nt.tipo=='ava')for(let i=0;i<nt.n;i++)add('Av.'+(i+1),x=>{const p=x.d[k].partes[i];return `<span class="${p.ds?'lpd':''}">${p.tem?nf(p.v):'—'}</span>`});
+    if(nt.arr&&nt.tipo!='dir')add('Soma',x=>nf(x.d[k].S));
+    add('Nota',x=>nf(x.d[k].N),1);
+    if(anyRec){add('Rec.',x=>x.d[k].R==null?'—':nf(x.d[k].R));add('Usada',x=>nf(x.d[k].F),1)}
+    grp.push(g)});
+  cols.push({h:'Média',f:x=>nf(x.r.m),b:1,solo:1});cols.push({h:'Situação',f:sit,solo:1});
+  const nc=cols.length,wNome=com?50:62,wc=((com?297:210)-18-wNome)/nc,fz=com?(wc>=10?'7.5pt':wc>=8?'6.8pt':'6pt'):'9pt',rh=com?'5mm':'6mm',rhn=com?5:6,hrows=com?2:1;
+  const H=com?193:280,cap1=Math.floor((H-28-hrows*rhn-7)/rhn),capN=Math.floor((H-12-hrows*rhn-7)/rhn);
+  let np=1;while(cap1+(np-1)*capN<n)np++;const tam=[];let rem=n;for(let p=0;p<np;p++){const t=Math.min(p==0?cap1:capN,Math.ceil(rem/(np-p)));tam.push(t);rem-=t}
+  const cab=()=>`<tr><th class=lpn${com?' rowspan=2':''}>Aluno(a)</th>${com?grp.map(g=>`<th colspan=${g.n} class=lpg>${esc(g.n<3?g.t.split(' · ')[0]:g.t)}</th>`).join('')+'<th rowspan=2>Média</th><th rowspan=2>Situação</th></tr><tr>'+cols.filter(c=>!c.solo).map(c=>`<th>${esc(c.h)}</th>`).join(''):cols.map(c=>`<th>${esc(c.h)}</th>`).join('')}</tr>`;
+  const turmaTxt=DG.turma,tit=com?'RELATÓRIO DO '+fx(per)+' · COMPLETO':'RELATÓRIO DO '+fx(per)+' · RESUMIDO';
+  const pgs=[];let ini=0;
+  for(let p=0;p<np;p++){const lin=L.slice(ini,ini+tam[p]);ini+=tam[p];
+    const topo=p==0?`<div class=lph>${E.logo?`<img src="${E.logo}" alt="">`:''}<div><b>${esc(fx(E.nome))}</b><span>Professor(a): ${esc(E.professor||'')} · Disciplina: ${esc(E.disciplina||'')} · Turma: ${esc(turmaTxt)} · ${esc(per)}${pp?' ('+esc(String(pp.i||'').split('-').reverse().slice(0,2).join('/'))+' a '+esc(String(pp.f||'').split('-').reverse().slice(0,2).join('/'))+')':''}</span></div></div><div class=lpt>${tit}</div><div class=lpr>${n} alunos · Média da turma ${nf(lcMed())} · ${ac} acima da média · ${n-ac} abaixo (mínimo ${nf(C.min)})</div>`
+      :`<div class=lph><div><b style="font-size:9pt">${esc(fx(E.nome))} · ${esc(turmaTxt)} · ${esc(per)}</b><span>${tit.toLowerCase().replace('relatório','Relatório')}</span></div></div>`;
+    const colg=`<colgroup><col style="width:${wNome}mm">${cols.map(()=>'<col>').join('')}</colgroup>`;
+    const rows=lin.map(x=>`<tr><td class=lpn>${x.i+1} · ${esc(x.a.nome)}</td>${cols.map(c=>`<td class="${c.b?'lpb':''}">${c.f(x)}</td>`).join('')}</tr>`).join('');
+    const leg=com?'Vistos: feitos ÷ atividades × pontos. Avaliação riscada: não contou. '+(C.notas.some(x=>x.arr)?'Notas arredondadas para inteiro onde configurado.':''):'Recuperação só vale se for maior que a nota.';
+    pgs.push(`<div class="lcpg ${com?'pai':'ret'}" style="--rh:${rh};--fz:${fz}">${topo}<table class=rt>${colg}${cab()}${rows}</table><div class=lpf><span>${esc(leg)}</span><span>Emitido em ${hoje} · Página ${p+1} de ${np}</span></div></div>`)}
+  const ano=(DG.ativo&&DG.ativo.ano)||E.ano||'',abr=per.replace(' bimestre',' BIM').replace(' trimestre',' TRI').replace(' semestre',' SEM').toUpperCase();
+  return{pgs,orient:com?'landscape':'portrait',titulo:`${ano} - ${fx(turmaTxt)} - ${fx(E.disciplina||'')} - RELATÓRIO ${abr} (${com?'COMPLETO':'RESUMIDO'})`.replace(/ - {1,}- /g,' - '),paginas:np}}
+function lcImprime(pgs,titulo,orient,teste){let pr=document.getElementById('pr');if(!pr){pr=document.createElement('div');pr.id='pr';document.body.appendChild(pr)}pr.innerHTML=pgs.join('');
+  const st=document.createElement('style');st.id='lcprst';st.textContent='@page{size:A4 '+orient+';margin:0}';document.head.appendChild(st);if(teste)return;
+  const old=document.title;document.title=titulo;const lim=()=>{pr.innerHTML='';st.remove();document.title=old;removeEventListener('afterprint',lim)};addEventListener('afterprint',lim);setTimeout(()=>window.print(),200)}
+async function lcRelImprime(modo,teste){lcRelFecha();try{if(!S.esc||!S.esc.nome)await escCarrega()}catch{}
+  const R=lcRelMonta(modo);lcImprime(R.pgs,R.titulo,R.orient,teste);return R}
+
